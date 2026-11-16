@@ -78,6 +78,10 @@ Gebaut mit Kotlin, Jetpack Compose, CameraX, ML Kit, Coil und kotlinx.serializat
 - Scannen braucht Internet für das Nachschlagen. Die gespeicherte Sammlung lässt sich auch ohne ansehen.
 - Sehr alte Karten und Sonderdrucke ohne übliche Nummer werden teils nur über die Namenssuche gefunden.
 
+## Lizenz
+
+Der Code steht unter der [MIT-Lizenz](LICENSE).
+
 ## Hinweis
 
 Dies ist ein privates Fan-Projekt ohne Verbindung zu Nintendo, The Pokémon Company, Creatures, GAME FREAK oder Cardmarket. Pokémon und die Kartenbilder sind Eigentum ihrer jeweiligen Rechteinhaber. Die Bilder in den Screenshots stammen aus TCGdex und dienen nur der Veranschaulichung.

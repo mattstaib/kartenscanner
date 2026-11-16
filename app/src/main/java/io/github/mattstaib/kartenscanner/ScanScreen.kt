@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -91,39 +92,77 @@ fun WithCamera(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     }
 }
 
-/** Camera with a card-shaped frame in [tint] and a status line. */
+/**
+ * Camera with a card-shaped frame in [tint]. The status line (and the search button, when
+ * [onSearch] is given) sit in one row above the frame, so the frame can use all the rest.
+ */
 @Composable
-fun ScannerView(engine: ScanEngine, tint: Color, modifier: Modifier = Modifier, frameWidth: Float = 0.78f) {
-    WithCamera(modifier) {
+fun ScannerView(
+    engine: ScanEngine,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    frameWidth: Float = 0.9f,
+    onSearch: (() -> Unit)? = null,
+) {
+    // Clipped: the preview must never draw over its neighbours while the layout settles.
+    WithCamera(modifier.clipToBounds()) {
         CameraScanner(engine, Modifier.fillMaxSize())
         Canvas(Modifier.fillMaxSize()) {
-            // Keep clear of the status line above and the search button below.
-            val maxHeight = size.height - 112.dp.toPx()
+            val top = 58.dp.toPx()
+            val bottom = 12.dp.toPx()
+            val maxHeight = size.height - top - bottom
             var w = size.width * frameWidth
             var h = w * 88f / 63f
             if (h > maxHeight) {
                 h = maxHeight
                 w = h * 63f / 88f
             }
-            val topLeft = Offset((size.width - w) / 2f, (size.height - h) / 2f)
+            val topLeft = Offset((size.width - w) / 2f, top + (maxHeight - h) / 2f)
             val radius = CornerRadius(w * 0.05f)
             drawRoundRect(Color.Black.copy(alpha = 0.35f), topLeft, Size(w, h), radius, style = Stroke(9.dp.toPx()))
             drawRoundRect(tint, topLeft, Size(w, h), radius, style = Stroke(5.dp.toPx()))
         }
-        Box(Modifier.fillMaxSize().padding(10.dp), contentAlignment = Alignment.TopCenter) {
-            Text(
-                engine.status.label,
-                color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(50))
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-            )
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Row(
+                Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Text(
+                        engine.status.label,
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        modifier = Modifier
+                            .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                    )
+                }
+                if (onSearch != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "🔎 Suchen",
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.Black.copy(alpha = 0.55f))
+                            .clickable(onClick = onSearch)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
+            }
         }
     }
 }
+
+/** Height of the result panel under the camera, the same with and without a scanned card. */
+private val PANEL_HEIGHT = 212.dp
 
 @Composable
 fun ScanScreen(model: AppModel) {
@@ -161,28 +200,20 @@ fun ScanScreen(model: AppModel) {
         ProfileBar(model) { p -> model.stackOf(p.id).size.takeIf { it > 0 }?.toString() }
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            ScannerView(engine, profile.tint, Modifier.fillMaxSize())
+            ScannerView(engine, profile.tint, Modifier.fillMaxSize(), onSearch = { searchNew = true })
             Sparkles(sparkle, Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().padding(10.dp), contentAlignment = Alignment.BottomEnd) {
-                Text(
-                    "🔎 Suchen",
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.Black.copy(alpha = 0.55f))
-                        .clickable { searchNew = true }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                )
-            }
         }
 
         Surface(color = Color.White, shadowElevation = 12.dp) {
-            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+            // Fixed height: the camera above must not jump when the first card appears.
+            Column(Modifier.fillMaxWidth().height(PANEL_HEIGHT).padding(horizontal = 12.dp, vertical = 10.dp)) {
                 val latest = stack.firstOrNull()
                 if (latest == null) {
-                    Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
                         Text("Karten für ${profile.name} scannen", fontSize = 21.sp, fontWeight = FontWeight.Black, color = profile.tint)
                         Text(
                             "Halte eine Karte nach der anderen vor die Kamera.",
@@ -195,13 +226,13 @@ fun ScanScreen(model: AppModel) {
                         onGlitter = { model.replaceInStack(profile.id, latest.uid, latest.card.copy(foil = !latest.card.foil)) },
                         onWrong = { fixing = latest },
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.weight(1f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        LazyRow(Modifier.weight(1f).height(58.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        LazyRow(Modifier.weight(1f).height(54.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(stack.drop(1), key = { it.uid }) { item ->
                                 CardImage(
                                     item.card.thumbUrl, item.card.name, corner = 4.dp,
-                                    modifier = Modifier.height(58.dp).clickable { fixing = item },
+                                    modifier = Modifier.height(54.dp).clickable { fixing = item },
                                 )
                             }
                         }
@@ -286,7 +317,7 @@ private fun LatestCard(model: AppModel, profile: Profile, item: StackItem, onGli
     val owned = model.ownedQty(profile.id, card.id)
     val treasure = card.value?.let { model.chf(it) >= TREASURE_CHF } == true
     Row(verticalAlignment = Alignment.CenterVertically) {
-        CardImage(card.thumbUrl, card.name, Modifier.height(128.dp))
+        CardImage(card.thumbUrl, card.name, Modifier.height(116.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(card.name, fontSize = 22.sp, fontWeight = FontWeight.Black, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -303,9 +334,10 @@ private fun LatestCard(model: AppModel, profile: Profile, item: StackItem, onGli
                 Text(model.eurLabel(card.value), fontSize = 14.sp, color = InkSoft, modifier = Modifier.padding(bottom = 5.dp))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Short labels: this row shares the width with the glitter switch.
                 if (card.canGlitter) GlitterToggle(card.foil, onToggle = onGlitter)
-                if (treasure) Pill("🏆 Schatz!", Gold, textColor = Ink)
-                if (owned > 0) Pill("Hast du schon ${owned}×", profile.tint)
+                if (treasure) Pill("🏆", Gold, textColor = Ink)
+                if (owned > 0) Pill("Hast du ${owned}×", profile.tint)
             }
         }
         TextButton(onClick = onWrong) { Text("Falsch?", fontSize = 16.sp, color = InkSoft) }

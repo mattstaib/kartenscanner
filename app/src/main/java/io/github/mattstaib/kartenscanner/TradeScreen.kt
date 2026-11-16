@@ -79,7 +79,7 @@ private fun TradeCheck(model: AppModel) {
             engine,
             if (side == 0) GiveColor else GetColor,
             Modifier.fillMaxWidth().weight(1f),
-            frameWidth = 0.5f,
+            frameWidth = 0.6f,
         )
         Column(Modifier.fillMaxWidth().background(Color.White).padding(12.dp)) {
             Verdict(model, give, get)
