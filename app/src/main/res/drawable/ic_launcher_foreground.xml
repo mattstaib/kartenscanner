@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tilted card with a gold star and a small sparkle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:rotation="-8">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M39,30h30a5,5 0,0 1,5 5v38a5,5 0,0 1,-5 5h-30a5,5 0,0 1,-5 -5v-38a5,5 0,0 1,5 -5z" />
+        <path android:fillColor="#FFF1C9"
+            android:pathData="M40,35h28a1.5,1.5 0,0 1,1.5 1.5v23a1.5,1.5 0,0 1,-1.5 1.5h-28a1.5,1.5 0,0 1,-1.5 -1.5v-23a1.5,1.5 0,0 1,1.5 -1.5z" />
+        <path android:fillColor="#FFB224"
+            android:pathData="M54,38l3.1,6.4 7,1 -5.1,4.9 1.2,7 -6.2,-3.3 -6.2,3.3 1.2,-7 -5.1,-4.9 7,-1z" />
+        <path android:fillColor="#C9D3F5" android:pathData="M40,65h28v3h-28z" />
+        <path android:fillColor="#C9D3F5" android:pathData="M40,70h18v3h-18z" />
+    </group>
+    <path android:fillColor="#FFE08A"
+        android:pathData="M77,26l1.8,4.7 4.7,1.8 -4.7,1.8 -1.8,4.7 -1.8,-4.7 -4.7,-1.8 4.7,-1.8z" />
+</vector>

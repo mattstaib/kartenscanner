@@ -1,0 +1,125 @@
+package io.github.mattstaib.kartenscanner
+
+import java.text.Normalizer
+
+/**
+ * A collector number read off a card.
+ * [total] is the printed set size ("045/198" -> 198); null when the card has none.
+ * [directIds] are database ids to try as-is (promo cards carry their set in the number).
+ */
+data class NumberHit(
+    val key: String,
+    val localId: String,
+    val total: Int?,
+    val directIds: List<String> = emptyList(),
+)
+
+/** Pure text logic for turning OCR output into card lookups. No Android dependencies. */
+object OcrParser {
+    private val SLASH =
+        Regex("""(?<![0-9])([0-9OoIl]{1,3})\s?/\s?([0-9OoIl]{1,3})(?![0-9])""")
+    private val GALLERY = Regex("""\b((?:TG|GG)\d{2})\s?/\s?(?:TG|GG)\d{2}\b""")
+    // OCR often glues the regulation mark and language code onto the set code ("GSVPEN O01").
+    private val PROMO_SV = Regex("""(SVP|MEP)\s?(?:(?:DE|EN)\s?)?([0-9Oo]{3})(?![0-9])""")
+    private val PROMO_SWSH = Regex("""\bSWSH\s?(\d{3})\b""")
+    private val PROMO_SM = Regex("""\bSM\s?(\d{2,3})\b""")
+
+    private val GERMAN = Regex("""\b(KP|Schwäche|Rückzug|Resistenz|Basis|Phase|Fähigkeit|Entwickelt|Schadenspunkte|Gegners)\b""")
+    private val ENGLISH = Regex("""\b(HP|Weakness|Retreat|Resistance|Basic|Stage|Ability|Evolves|damage|opponent)\b""", RegexOption.IGNORE_CASE)
+
+    private fun fixDigits(s: String) = s.map {
+        when (it) {
+            'O', 'o' -> '0'
+            'I', 'l' -> '1'
+            else -> it
+        }
+    }.joinToString("")
+
+    /** All collector numbers found in [text], most trustworthy pattern first. */
+    fun hits(text: String): List<NumberHit> {
+        val out = ArrayList<NumberHit>()
+        for (m in SLASH.findAll(text)) {
+            val rawA = m.groupValues[1]
+            val rawB = m.groupValues[2]
+            // Pure letter runs like "Il/lO" are words, not numbers.
+            if (rawA.none { it.isDigit() } || rawB.none { it.isDigit() }) continue
+            val local = fixDigits(rawA)
+            if (local.toInt() == 0) continue
+            // The rarity symbol printed right after the number is often read as a letter "O".
+            // Try the number without it first; a real zero is normally read as a digit.
+            val totals = ArrayList<String>()
+            if (rawB.length > 1 && rawB.last() in "Oo") totals += rawB.dropLast(1)
+            totals += rawB
+            for (raw in totals) {
+                if (raw.none { it.isDigit() }) continue
+                val total = fixDigits(raw).toInt()
+                if (total > 0) out += NumberHit("$local/$total", local, total)
+            }
+        }
+        for (m in GALLERY.findAll(text)) {
+            val local = m.groupValues[1]
+            out += NumberHit(local, local, null)
+        }
+        for (m in PROMO_SV.findAll(text)) {
+            val set = m.groupValues[1].lowercase()
+            val n = fixDigits(m.groupValues[2])
+            out += NumberHit("$set-$n", n, null, listOf("$set-$n"))
+        }
+        for (m in PROMO_SWSH.findAll(text)) {
+            val id = "swshp-SWSH${m.groupValues[1]}"
+            out += NumberHit(id, "SWSH${m.groupValues[1]}", null, listOf(id))
+        }
+        for (m in PROMO_SM.findAll(text)) {
+            val n = m.groupValues[1]
+            val id = "smp-SM$n"
+            out += NumberHit(id, "SM$n", null, listOf(id, "smp-SM${n.trimStart('0')}"))
+        }
+        return out.distinctBy { it.key }
+    }
+
+    /** Ways the database may spell a printed number: as printed, without and with zero padding. */
+    fun localVariants(printed: String): List<String> {
+        if (printed.any { !it.isDigit() }) return listOf(printed)
+        val bare = printed.trimStart('0').ifEmpty { "0" }
+        return listOf(printed, bare, bare.padStart(3, '0')).distinct()
+    }
+
+    /** Lowercase letters and digits only, accents folded, so OCR spacing does not matter. */
+    fun normalize(s: String): String {
+        val folded = Normalizer.normalize(s.replace("ß", "ss"), Normalizer.Form.NFD)
+        val sb = StringBuilder(folded.length)
+        for (c in folded) {
+            if (c.isLetterOrDigit()) sb.append(c.lowercaseChar())
+        }
+        return sb.toString()
+    }
+
+    /** True when the card text reads as German (ties count as German). */
+    fun looksGerman(text: String): Boolean =
+        GERMAN.findAll(text).count() >= ENGLISH.findAll(text).count()
+
+    /**
+     * How well [name] appears somewhere in [ocrNorm] (already normalized), 0..1.
+     * 1.0 is an exact occurrence; lower values allow for a few misread letters.
+     */
+    fun nameScore(ocrNorm: String, name: String): Double {
+        val needle = normalize(name)
+        if (needle.isEmpty() || ocrNorm.isEmpty()) return 0.0
+        if (ocrNorm.contains(needle)) return 1.0
+        if (needle.length < 4) return 0.0
+        // Approximate substring match (Sellers): fewest edits to find needle anywhere in the text.
+        var prev = IntArray(needle.length + 1) { it }
+        var cur = IntArray(needle.length + 1)
+        var best = needle.length
+        for (ch in ocrNorm) {
+            cur[0] = 0
+            for (j in 1..needle.length) {
+                val cost = if (needle[j - 1] == ch) 0 else 1
+                cur[j] = minOf(prev[j - 1] + cost, prev[j] + 1, cur[j - 1] + 1)
+            }
+            if (cur[needle.length] < best) best = cur[needle.length]
+            val t = prev; prev = cur; cur = t
+        }
+        return 1.0 - best.toDouble() / needle.length
+    }
+}
