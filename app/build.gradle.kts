@@ -17,21 +17,41 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        // A build can keep its own app ID (and so its installed data) by setting
-        // karten.applicationId in the untracked local.properties.
-        applicationId = localProperties.getProperty("karten.applicationId") ?: "io.github.mattstaib.kartenscanner"
+        // The Google Play ID. It can never change once the app is published.
+        applicationId = "ch.cardscan.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
     }
 
+    signingConfigs {
+        // Upload key for Google Play, kept outside the repository. Google re-signs the app
+        // with its own app signing key ("Play App Signing").
+        val uploadStore = localProperties.getProperty("karten.upload.storeFile")
+        if (uploadStore != null) {
+            create("upload") {
+                storeFile = file(uploadStore)
+                storePassword = localProperties.getProperty("karten.upload.password")
+                keyAlias = "upload"
+                keyPassword = localProperties.getProperty("karten.upload.password")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Sideloaded personal app: no shrinking (keeps ML Kit / serialization simple),
-            // and the local debug key is enough to install and update it.
+            // The store build (./gradlew bundleRelease). No shrinking: keeps ML Kit and
+            // serialization simple. Without the upload key the bundle stays unsigned.
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("upload")
+        }
+        create("home") {
+            // Sideloaded onto our own phones (./gradlew assembleHome): same code as the store
+            // build, signed with the local debug key.
+            initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
         }
     }
 
@@ -44,6 +64,14 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+}
+
+androidComponents {
+    // A home build can keep its own app ID (and so the data already installed under it) by
+    // setting karten.applicationId in the untracked local.properties. The store build never does.
+    onVariants(selector().withBuildType("home")) { variant ->
+        localProperties.getProperty("karten.applicationId")?.let { variant.applicationId.set(it) }
     }
 }
 

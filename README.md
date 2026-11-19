@@ -45,12 +45,20 @@ Alle Profile und Sammlungen liegen in einer Datei auf dem Gerät. Ins Internet g
 
 Voraussetzungen sind das Android SDK (Plattform 35) und ein JDK ab Version 17.
 
+Für das eigene Handy gibt es die Variante «home». Sie ist mit dem lokalen Debug-Schlüssel signiert, was für die Installation per USB genügt:
+
 ```sh
-./gradlew assembleRelease
-adb install -r app/build/outputs/apk/release/app-release.apk
+./gradlew assembleHome
+adb install -r app/build/outputs/apk/home/app-home.apk
 ```
 
-Der Release-Build ist mit dem lokalen Debug-Schlüssel signiert. Das genügt für die Installation per USB auf dem eigenen Gerät, nicht für einen App Store.
+Mit `karten.applicationId=...` in der `local.properties` bekommt die Home-Variante eine eigene App-ID, zum Beispiel um eine schon installierte Version weiter aktualisieren zu können.
+
+Die Store-Variante für Google Play hat immer die App-ID `ch.cardscan.app` und wird mit dem eigenen Upload-Schlüssel signiert. Wo der liegt, steht in der `local.properties` (`karten.upload.storeFile`, `karten.upload.password`). Ohne diese Angaben bleibt das Paket unsigniert.
+
+```sh
+./gradlew bundleRelease   # -> app/build/outputs/bundle/release/app-release.aab
+```
 
 Die Text-Logik hat Unit-Tests:
 
