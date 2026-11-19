@@ -12,6 +12,7 @@ import androidx.camera.core.Preview
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.annotation.StringRes
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -33,12 +34,12 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import java.util.concurrent.Executors
 
-enum class ScanStatus(val label: String) {
-    Idle("Halte eine Karte in den Rahmen"),
-    Closer("Näher ran – die kleine Nummer unten muss scharf sein"),
-    Reading("Ich schaue nach …"),
-    NotFound("Diese Karte kenne ich nicht – versuch es nochmal"),
-    Offline("Kein Internet – Scannen braucht Internet"),
+enum class ScanStatus(@StringRes val label: Int) {
+    Idle(R.string.status_idle),
+    Closer(R.string.status_closer),
+    Reading(R.string.status_reading),
+    NotFound(R.string.status_not_found),
+    Offline(R.string.status_offline),
 }
 
 /**

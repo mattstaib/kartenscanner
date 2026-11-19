@@ -22,10 +22,26 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Locale
 
 private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 private fun JsonObject.int(key: String): Int? = (this[key] as? JsonPrimitive)?.intOrNull
 private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
+
+/** Card languages the app can recognise. */
+private val CARD_LANGUAGES = setOf("de", "en", "fr", "it", "es")
+
+/**
+ * Languages a scanned card is looked up in, the most likely first: the phone's language
+ * (when cards exist in it), then German and English. English covers every set.
+ */
+fun cardLanguages(): List<String> {
+    val phone = Locale.getDefault().language
+    return (listOf(phone).filter { it in CARD_LANGUAGES } + listOf("de", "en")).distinct()
+}
+
+/** The phone's language when cards are printed in it, else English. */
+fun preferredCardLanguage(): String = Locale.getDefault().language.takeIf { it in CARD_LANGUAGES } ?: "en"
 
 /** Client for the free TCGdex card database (cards, sets, Cardmarket prices). */
 object Tcgdex {
@@ -165,7 +181,8 @@ class Recognizer(private val cacheFile: File) {
     @Serializable
     private data class SetCache(val at: Long, val sets: List<Tcgdex.SetEntry>)
 
-    private class Candidate(val de: Card?, val en: Card?)
+    /** One database card in every language it was found in, keyed by language. */
+    private class Candidate(val prints: Map<String, Card>)
 
     @Volatile
     var sets: SetIndex? = null
@@ -197,12 +214,15 @@ class Recognizer(private val cacheFile: File) {
         }
     }
 
-    private suspend fun fetchPair(idVariants: List<String>): Candidate? {
+    private suspend fun fetchPrints(idVariants: List<String>): Candidate? {
         for (id in idVariants) {
-            // English covers every set; German only some of them.
+            // English covers every set; the other languages only some of them.
             val en = Tcgdex.card("en", id) ?: continue
-            val de = Tcgdex.card("de", id)
-            return Candidate(de?.let { if (it.image == null) it.copy(image = en.image) else it }, en)
+            val others = coroutineScope {
+                cardLanguages().filter { it != "en" }.map { lang -> async { Tcgdex.card(lang, id) } }.awaitAll()
+            }
+            val prints = others.filterNotNull().map { if (it.image == null) it.copy(image = en.image) else it } + en
+            return Candidate(prints.associateBy { it.lang })
         }
         return null
     }
@@ -219,7 +239,7 @@ class Recognizer(private val cacheFile: File) {
                 .map { listOf(it.id) }
         }
         return coroutineScope {
-            idGroups.map { group -> async { fetchPair(group) } }.awaitAll().filterNotNull()
+            idGroups.map { group -> async { fetchPrints(group) } }.awaitAll().filterNotNull()
         }
     }
 
@@ -230,19 +250,15 @@ class Recognizer(private val cacheFile: File) {
      * same-named cards that share a number across sets (a reprint and a rare old original).
      */
     private fun rank(list: List<Candidate>, hit: NumberHit, ocr: String, text: String): List<Scored> {
-        val german = OcrParser.looksGerman(text)
+        // When several languages spell the name alike ("Pikachu"), the card's own words decide,
+        // then the phone's language, then English.
+        val order = listOfNotNull(OcrParser.detectLanguage(text)) + preferredCardLanguage() + "en"
         return list.map { c ->
-            val sDe = c.de?.let { OcrParser.nameScore(ocr, it.name) } ?: -1.0
-            val sEn = c.en?.let { OcrParser.nameScore(ocr, it.name) } ?: -1.0
-            val card = when {
-                c.de == null -> c.en!!
-                c.en == null -> c.de
-                sDe > sEn + 0.05 -> c.de
-                sEn > sDe + 0.05 -> c.en
-                german -> c.de
-                else -> c.en
-            }
-            val name = maxOf(sDe, sEn)
+            val scores = c.prints.mapValues { (_, card) -> OcrParser.nameScore(ocr, card.name) }
+            val name = scores.values.max()
+            val near = scores.filterValues { it >= name - 0.05 }.keys
+            val lang = order.firstOrNull { it in near } ?: scores.maxBy { it.value }.key
+            val card = c.prints.getValue(lang)
             Scored(card, name, name + evidence(card, hit, ocr, text))
         }.sortedByDescending { it.total }
     }
@@ -293,7 +309,7 @@ class Recognizer(private val cacheFile: File) {
         val setIds = (index.byOfficial[hit.total] ?: return null).take(6)
         val named = ArrayList<Brief>()
         for (set in setIds) {
-            for (lang in listOf("de", "en")) {
+            for (lang in cardLanguages()) {
                 for (b in setList(lang, set)) {
                     if (OcrParser.normalize(b.name).length >= 4 && OcrParser.nameScore(ocr, b.name) >= 0.85) named += b
                 }
@@ -307,7 +323,7 @@ class Recognizer(private val cacheFile: File) {
                     .thenBy { numberDistance(hit.localId, it.id.substringAfterLast('-')) }
             )
             .map { it.id }.distinct().take(5)
-        val fetched = coroutineScope { ids.map { id -> async { fetchPair(listOf(id)) } }.awaitAll().filterNotNull() }
+        val fetched = coroutineScope { ids.map { id -> async { fetchPrints(listOf(id)) } }.awaitAll().filterNotNull() }
         val scored = rank(fetched, hit, ocr, text)
         val best = scored.firstOrNull() ?: return null
         if (best.name < 0.7) return null

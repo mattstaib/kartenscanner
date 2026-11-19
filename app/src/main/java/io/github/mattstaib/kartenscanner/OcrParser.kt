@@ -20,12 +20,18 @@ object OcrParser {
         Regex("""(?<![0-9])([0-9OoIl]{1,3})\s?/\s?([0-9OoIl]{1,3})(?![0-9])""")
     private val GALLERY = Regex("""\b((?:TG|GG)\d{2})\s?/\s?(?:TG|GG)\d{2}\b""")
     // OCR often glues the regulation mark and language code onto the set code ("GSVPEN O01").
-    private val PROMO_SV = Regex("""(SVP|MEP)\s?(?:(?:DE|EN)\s?)?([0-9Oo]{3})(?![0-9])""")
+    private val PROMO_SV = Regex("""(SVP|MEP)\s?(?:(?:DE|EN|FR|IT|ES)\s?)?([0-9Oo]{3})(?![0-9])""")
     private val PROMO_SWSH = Regex("""\bSWSH\s?(\d{3})\b""")
     private val PROMO_SM = Regex("""\bSM\s?(\d{2,3})\b""")
 
-    private val GERMAN = Regex("""\b(KP|Schwäche|Rückzug|Resistenz|Basis|Phase|Fähigkeit|Entwickelt|Schadenspunkte|Gegners)\b""")
-    private val ENGLISH = Regex("""\b(HP|Weakness|Retreat|Resistance|Basic|Stage|Ability|Evolves|damage|opponent)\b""", RegexOption.IGNORE_CASE)
+    /** Words printed on every card of a language (HP label, weakness, retreat, ...). */
+    private val LANGUAGE_WORDS = mapOf(
+        "de" to Regex("""\b(KP|Schwäche|Rückzug|Resistenz|Basis|Phase|Fähigkeit|Entwickelt|Schadenspunkte|Gegners)\b"""),
+        "en" to Regex("""\b(HP|Weakness|Retreat|Resistance|Basic|Stage|Ability|Evolves|damage|opponent)\b""", RegexOption.IGNORE_CASE),
+        "fr" to Regex("""\b(PV|Faiblesse|Retraite|Résistance|Niveau|Talent|Évolue|dégâts|adversaire)\b""", RegexOption.IGNORE_CASE),
+        "it" to Regex("""\b(PS|Debolezza|Ritirata|Resistenza|Abilità|Si evolve|danni|avversario)\b""", RegexOption.IGNORE_CASE),
+        "es" to Regex("""\b(PS|Debilidad|Retirada|Resistencia|Básico|Habilidad|Evoluciona|daño|rival)\b""", RegexOption.IGNORE_CASE),
+    )
 
     private fun fixDigits(s: String) = s.map {
         when (it) {
@@ -94,9 +100,13 @@ object OcrParser {
         return sb.toString()
     }
 
-    /** True when the card text reads as German (ties count as German). */
-    fun looksGerman(text: String): Boolean =
-        GERMAN.findAll(text).count() >= ENGLISH.findAll(text).count()
+    /** The language the card text is printed in, or null when its words do not decide it. */
+    fun detectLanguage(text: String): String? {
+        val counts = LANGUAGE_WORDS.mapValues { (_, words) -> words.findAll(text).count() }
+        val best = counts.values.max()
+        if (best == 0) return null
+        return counts.filterValues { it == best }.keys.singleOrNull()
+    }
 
     /**
      * How well [name] appears somewhere in [ocrNorm] (already normalized), 0..1.

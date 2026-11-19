@@ -1,7 +1,7 @@
 package io.github.mattstaib.kartenscanner
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -68,7 +68,19 @@ class OcrParserTest {
 
     @Test
     fun detectsLanguage() {
-        assertTrue(OcrParser.looksGerman("Pikachu KP 60 Schwäche Rückzug"))
-        assertFalse(OcrParser.looksGerman("Pikachu HP 60 Weakness Retreat"))
+        assertEquals("de", OcrParser.detectLanguage("Pikachu KP 60 Schwäche Rückzug"))
+        assertEquals("en", OcrParser.detectLanguage("Pikachu HP 60 Weakness Retreat"))
+        assertEquals("fr", OcrParser.detectLanguage("Pikachu PV 60 Faiblesse Résistance Retraite"))
+        assertEquals("it", OcrParser.detectLanguage("Pikachu PS 60 Debolezza Resistenza Ritirata"))
+        assertEquals("es", OcrParser.detectLanguage("Pikachu PS 60 Debilidad Resistencia Retirada"))
+        // "PS" alone is Italian and Spanish alike, and a bare name says nothing.
+        assertNull(OcrParser.detectLanguage("Pikachu PS 60"))
+        assertNull(OcrParser.detectLanguage("Pikachu 025/165"))
+    }
+
+    @Test
+    fun readsPromoNumbersWithAnyLanguageCode() {
+        assertEquals(listOf("svp-045"), OcrParser.hits("SVP FR 045").single().directIds)
+        assertEquals(listOf("svp-045"), OcrParser.hits("SVPIT 045").single().directIds)
     }
 }

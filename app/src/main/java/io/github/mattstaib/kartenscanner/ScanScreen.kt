@@ -52,6 +52,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,11 +85,11 @@ fun WithCamera(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
         if (granted) content() else Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
             Text("📷", fontSize = 48.sp)
             Text(
-                "Zum Scannen braucht die App die Kamera.",
+                stringResource(R.string.camera_needed),
                 color = Color.White, fontSize = 19.sp, textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(12.dp))
-            BigButton("Kamera erlauben", onClick = { launcher.launch(Manifest.permission.CAMERA) })
+            BigButton(stringResource(R.string.camera_allow), onClick = { launcher.launch(Manifest.permission.CAMERA) })
         }
     }
 }
@@ -129,7 +131,7 @@ fun ScannerView(
             ) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Text(
-                        engine.status.label,
+                        stringResource(engine.status.label),
                         color = Color.White,
                         fontSize = 15.sp,
                         lineHeight = 18.sp,
@@ -144,7 +146,7 @@ fun ScannerView(
                 if (onSearch != null) {
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "🔎 Suchen",
+                        stringResource(R.string.search_button),
                         color = Color.White,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
@@ -214,9 +216,9 @@ fun ScanScreen(model: AppModel) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text("Karten für ${profile.name} scannen", fontSize = 21.sp, fontWeight = FontWeight.Black, color = profile.tint)
+                        Text(stringResource(R.string.scan_for, profile.name), fontSize = 21.sp, fontWeight = FontWeight.Black, color = profile.tint)
                         Text(
-                            "Halte eine Karte nach der anderen vor die Kamera.",
+                            stringResource(R.string.scan_hint),
                             fontSize = 16.sp, color = InkSoft, textAlign = TextAlign.Center,
                         )
                     }
@@ -239,7 +241,7 @@ fun ScanScreen(model: AppModel) {
                         Spacer(Modifier.width(10.dp))
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
-                                if (stack.size == 1) "1 Karte" else "${stack.size} Karten",
+                                cardsText(stack.size),
                                 fontSize = 14.sp, color = InkSoft, fontWeight = FontWeight.Bold,
                             )
                             Text(
@@ -248,7 +250,7 @@ fun ScanScreen(model: AppModel) {
                             )
                         }
                         Spacer(Modifier.width(10.dp))
-                        BigButton("Fertig ✔", color = profile.tint, onClick = { reviewing = true })
+                        BigButton(stringResource(R.string.done), color = profile.tint, onClick = { reviewing = true })
                     }
                 }
             }
@@ -258,7 +260,7 @@ fun ScanScreen(model: AppModel) {
     unsure?.let { result ->
         AlertDialog(
             onDismissRequest = { unsure = null },
-            title = { Text("Ist das deine Karte?", fontWeight = FontWeight.Black) },
+            title = { Text(stringResource(R.string.unsure_title), fontWeight = FontWeight.Black) },
             text = {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     CardImage(result.card.largeUrl, result.card.name, Modifier.width(170.dp))
@@ -268,9 +270,9 @@ fun ScanScreen(model: AppModel) {
                 }
             },
             confirmButton = {
-                Button(onClick = { accept(result.card, result.alternatives); unsure = null }) { Text("Ja ✔", fontSize = 18.sp) }
+                Button(onClick = { accept(result.card, result.alternatives); unsure = null }) { Text(stringResource(R.string.yes), fontSize = 18.sp) }
             },
-            dismissButton = { OutlinedButton(onClick = { unsure = null }) { Text("Nein", fontSize = 18.sp) } },
+            dismissButton = { OutlinedButton(onClick = { unsure = null }) { Text(stringResource(R.string.no), fontSize = 18.sp) } },
         )
     }
 
@@ -337,10 +339,10 @@ private fun LatestCard(model: AppModel, profile: Profile, item: StackItem, onGli
                 // Short labels: this row shares the width with the glitter switch.
                 if (card.canGlitter) GlitterToggle(card.foil, onToggle = onGlitter)
                 if (treasure) Pill("🏆", Gold, textColor = Ink)
-                if (owned > 0) Pill("Hast du ${owned}×", profile.tint)
+                if (owned > 0) Pill(stringResource(R.string.owned_count, owned), profile.tint)
             }
         }
-        TextButton(onClick = onWrong) { Text("Falsch?", fontSize = 16.sp, color = InkSoft) }
+        TextButton(onClick = onWrong) { Text(stringResource(R.string.wrong), fontSize = 16.sp, color = InkSoft) }
     }
 }
 
@@ -373,7 +375,7 @@ private fun FixDialog(
                 }
                 if (others.isNotEmpty()) {
                     Spacer(Modifier.height(14.dp))
-                    Text("Oder ist es eine von diesen?", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(stringResource(R.string.fix_others), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Spacer(Modifier.height(6.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(others, key = { it.id + it.lang }) { c ->
@@ -388,11 +390,11 @@ private fun FixDialog(
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                OutlinedButton(onClick = onSearch, modifier = Modifier.fillMaxWidth()) { Text("🔎 Richtige Karte suchen", fontSize = 16.sp) }
-                OutlinedButton(onClick = onRemove, modifier = Modifier.fillMaxWidth()) { Text("🗑 Aus dem Stapel nehmen", fontSize = 16.sp, color = Danger) }
+                OutlinedButton(onClick = onSearch, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fix_search), fontSize = 16.sp) }
+                OutlinedButton(onClick = onRemove, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fix_remove), fontSize = 16.sp, color = Danger) }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text("Zurück", fontSize = 17.sp) } },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.back), fontSize = 17.sp) } },
     )
 }
 
@@ -409,7 +411,7 @@ private fun ReviewDialog(model: AppModel, profile: Profile, onClose: () -> Unit)
     val chosen = stack.filter { checked[it.uid] == true }
     FullScreenDialog(onClose) {
         Column(Modifier.fillMaxSize()) {
-            DialogHeader("Stapel von ${profile.name}", onClose)
+            DialogHeader(stringResource(R.string.review_title, profile.name), onClose)
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.Bottom) {
                 Text(
                     "CHF " + money(model.chf(stack.sumOf { it.card.value ?: 0.0 })),
@@ -417,12 +419,12 @@ private fun ReviewDialog(model: AppModel, profile: Profile, onClose: () -> Unit)
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    if (stack.size == 1) "für 1 Karte" else "für ${stack.size} Karten",
+                    pluralStringResource(R.plurals.review_for_cards, stack.size, stack.size),
                     fontSize = 17.sp, color = InkSoft, modifier = Modifier.padding(bottom = 6.dp),
                 )
             }
             Text(
-                "Welche Karten sollen in die Sammlung?",
+                stringResource(R.string.review_question),
                 fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 20.dp, top = 10.dp, bottom = 4.dp),
             )
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
@@ -444,10 +446,10 @@ private fun ReviewDialog(model: AppModel, profile: Profile, onClose: () -> Unit)
                         Column(Modifier.weight(1f)) {
                             Text(item.card.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                model.chfLabel(item.card.value) + if (item.card.foil) "  ✨ Glitzer" else "",
+                                model.chfLabel(item.card.value) + if (item.card.foil) stringResource(R.string.glitter_suffix) else "",
                                 fontSize = 17.sp, color = Ink,
                             )
-                            if (owned > 0) Pill("Hast du schon ${owned}×", profile.tint.copy(alpha = 0.85f))
+                            if (owned > 0) Pill(stringResource(R.string.owned_already, owned), profile.tint.copy(alpha = 0.85f))
                         }
                         Checkbox(checked = on, onCheckedChange = { checked[item.uid] = it })
                     }
@@ -455,10 +457,10 @@ private fun ReviewDialog(model: AppModel, profile: Profile, onClose: () -> Unit)
             }
             Column(Modifier.fillMaxWidth().background(Color.White).padding(14.dp)) {
                 BigButton(
-                    when (chosen.size) {
-                        0 -> "Keine Karte ausgewählt"
-                        1 -> "1 Karte in die Sammlung"
-                        else -> "${chosen.size} Karten in die Sammlung"
+                    if (chosen.isEmpty()) {
+                        stringResource(R.string.review_none)
+                    } else {
+                        pluralStringResource(R.plurals.review_add, chosen.size, chosen.size)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     color = profile.tint,
@@ -473,7 +475,7 @@ private fun ReviewDialog(model: AppModel, profile: Profile, onClose: () -> Unit)
                 TextButton(
                     onClick = { model.clearStack(profile.id); onClose() },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Nur geschaut – nichts speichern", fontSize = 17.sp, color = InkSoft) }
+                ) { Text(stringResource(R.string.review_discard), fontSize = 17.sp, color = InkSoft) }
             }
         }
     }

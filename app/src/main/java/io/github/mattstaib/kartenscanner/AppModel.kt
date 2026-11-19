@@ -110,7 +110,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     // ---- Money ----
 
     fun chf(eur: Double): Double = eur * data.eurChf
-    fun chfLabel(eur: Double?): String = if (eur == null) "kein Preis" else "CHF " + money(chf(eur))
+    fun chfLabel(eur: Double?): String =
+        if (eur == null) getApplication<Application>().getString(R.string.no_price) else "CHF " + money(chf(eur))
     fun eurLabel(eur: Double?): String = if (eur == null) "" else "€ " + money(eur)
 
     // ---- Collections ----

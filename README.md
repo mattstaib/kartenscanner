@@ -23,7 +23,9 @@ Entstanden ist sie für zwei Sammlerinnen im Primarschulalter: Die bestehenden S
 - **Vergleich:** Zwei Sammlungen nebeneinander, inklusive der Doppelten, die die eine der anderen geben könnte.
 - **Sicherung:** Export und Import der Sammlungen als JSON-Datei.
 
-Deutsche und englische Karten werden beide erkannt. Die Oberfläche ist deutsch und auf Kinder ausgelegt, die lesen können: grosse Schrift, wenige Knöpfe, Rückfrage vor jedem Löschen.
+Die Oberfläche gibt es auf Deutsch, Englisch, Französisch, Italienisch und Spanisch. Sie folgt der Sprache des Handys, und Englisch ist die Ersatzsprache für alle anderen. Sie ist auf Kinder ausgelegt, die lesen können: grosse Schrift, wenige Knöpfe, Rückfrage vor jedem Löschen.
+
+Deutsche und englische Karten werden immer erkannt. Ist das Handy auf Französisch, Italienisch oder Spanisch eingestellt, kommen Karten in dieser Sprache dazu. Jede weitere Sprache bedeutet pro Karte eine zusätzliche Abfrage bei der Kartendatenbank, deshalb nicht alle fünf auf einmal.
 
 ## Wie die Erkennung funktioniert
 

@@ -41,15 +41,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun CollectionScreen(model: AppModel) {
@@ -68,15 +67,15 @@ fun CollectionScreen(model: AppModel) {
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text("🃏", fontSize = 64.sp)
-                Text("Noch keine Karten", fontSize = 24.sp, fontWeight = FontWeight.Black)
+                Text(stringResource(R.string.no_cards_title), fontSize = 24.sp, fontWeight = FontWeight.Black)
                 Text(
-                    "Scanne Karten für ${profile.name} und tippe am Schluss auf «in die Sammlung».",
+                    stringResource(R.string.no_cards_text, profile.name),
                     fontSize = 17.sp, color = InkSoft, textAlign = TextAlign.Center,
                 )
             }
             return@Column
         }
-        Segmented(listOf("Karten", "Sets"), view, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { view = it }
+        Segmented(listOf(stringResource(R.string.view_cards), stringResource(R.string.view_sets)), view, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { view = it }
         if (view == 0) CardsGrid(model, profile, owned) { detailId = it } else SetsList(model, owned) { openSet = it }
     }
 
@@ -122,18 +121,19 @@ private fun CardsGrid(model: AppModel, profile: Profile, owned: List<Owned>, onO
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Deine Sammlung ist wert", fontSize = 15.sp, color = Color.White.copy(alpha = 0.9f), fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.collection_worth), fontSize = 15.sp, color = Color.White.copy(alpha = 0.9f), fontWeight = FontWeight.Bold)
                         Text("CHF " + money(model.chf(model.valueEur(owned))), fontSize = 36.sp, fontWeight = FontWeight.Black, color = Color.White)
                         Text("€ " + money(model.valueEur(owned)), fontSize = 14.sp, color = Color.White.copy(alpha = 0.85f))
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("${owned.sumOf { it.qty }}", fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
-                        Text("Karten", fontSize = 14.sp, color = Color.White.copy(alpha = 0.9f))
+                        val count = owned.sumOf { it.qty }
+                        Text("$count", fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
+                        Text(pluralStringResource(R.plurals.cards_word, count), fontSize = 14.sp, color = Color.White.copy(alpha = 0.9f))
                     }
                 }
                 if (top.isNotEmpty()) {
                     Spacer(Modifier.height(14.dp))
-                    Text("🏆 Deine Schatzkiste", fontSize = 19.sp, fontWeight = FontWeight.Black)
+                    Text(stringResource(R.string.treasure_chest), fontSize = 19.sp, fontWeight = FontWeight.Black)
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         top.forEachIndexed { i, o ->
@@ -153,7 +153,7 @@ private fun CardsGrid(model: AppModel, profile: Profile, owned: List<Owned>, onO
                 }
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    listOf("Neueste", "Wertvollste", "A–Z").forEachIndexed { i, label ->
+                    listOf(R.string.sort_newest, R.string.sort_value, R.string.sort_name).map { stringResource(it) }.forEachIndexed { i, label ->
                         Chip(label, sort == i) { sort = i }
                     }
                     Spacer(Modifier.weight(1f))
@@ -164,7 +164,7 @@ private fun CardsGrid(model: AppModel, profile: Profile, owned: List<Owned>, onO
         if (shown.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    "Noch keine Lieblingskarten. Tippe auf eine Karte und dann auf das Herz.",
+                    stringResource(R.string.no_favorites),
                     fontSize = 16.sp, color = InkSoft, modifier = Modifier.padding(16.dp),
                 )
             }
@@ -238,19 +238,18 @@ fun CardDetailDialog(model: AppModel, profile: Profile, owned: Owned, onKeyChang
                 Spacer(Modifier.height(12.dp))
                 Text(model.chfLabel(card.value), fontSize = if (card.value == null) 24.sp else 40.sp, fontWeight = FontWeight.Black, color = Ink)
                 if (card.value != null) {
-                    val date = SimpleDateFormat("d.M.yyyy", Locale.ROOT).format(Date(card.priceAt))
-                    Text("${model.eurLabel(card.value)} · Cardmarket-Preis vom $date", fontSize = 14.sp, color = InkSoft)
+                    Text(stringResource(R.string.price_from, model.eurLabel(card.value), shortDate(card.priceAt)), fontSize = 14.sp, color = InkSoft)
                     if (owned.qty > 1) {
-                        Text("${owned.qty} Stück = CHF " + money(model.chf(card.value ?: 0.0) * owned.qty), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.qty_total, owned.qty, money(model.chf(card.value ?: 0.0) * owned.qty)), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                 } else {
-                    Text("Für diese Karte ist kein Marktpreis bekannt.", fontSize = 14.sp, color = InkSoft)
+                    Text(stringResource(R.string.no_market_price), fontSize = 14.sp, color = InkSoft)
                 }
                 if (card.canGlitter) {
                     Spacer(Modifier.height(8.dp))
                     GlitterToggle(card.foil) { onKeyChange(model.setFoil(profile.id, card.key, !card.foil)) }
                     Text(
-                        "Glitzert die ganze Karte, nicht nur das Bild? Dann ist sie oft mehr wert.",
+                        stringResource(R.string.glitter_hint),
                         fontSize = 13.sp, color = InkSoft, textAlign = TextAlign.Center,
                     )
                 }
@@ -258,18 +257,18 @@ fun CardDetailDialog(model: AppModel, profile: Profile, owned: Owned, onKeyChang
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
-                    Fact("Set", card.setName)
-                    Fact("Nummer", card.numberLabel)
-                    card.rarity?.let { Fact("Seltenheit", it) }
-                    card.category?.let { Fact("Art", it) }
-                    if (card.types.isNotEmpty()) Fact("Typ", card.types.joinToString(", "))
-                    card.hp?.let { Fact("KP", it.toString()) }
-                    card.stage?.let { Fact("Stufe", it) }
-                    card.illustrator?.let { Fact("Gemalt von", it) }
+                    Fact(stringResource(R.string.fact_set), card.setName)
+                    Fact(stringResource(R.string.fact_number), card.numberLabel)
+                    card.rarity?.let { Fact(stringResource(R.string.fact_rarity), it) }
+                    card.category?.let { Fact(stringResource(R.string.fact_category), it) }
+                    if (card.types.isNotEmpty()) Fact(stringResource(R.string.fact_type), card.types.joinToString(", "))
+                    card.hp?.let { Fact(stringResource(R.string.fact_hp), it.toString()) }
+                    card.stage?.let { Fact(stringResource(R.string.fact_stage), it) }
+                    card.illustrator?.let { Fact(stringResource(R.string.fact_illustrator), it) }
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Anzahl", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.quantity), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.width(16.dp))
                     RoundButton("−", enabled = owned.qty > 1) { model.setQty(profile.id, card.key, owned.qty - 1) }
                     Text("${owned.qty}", fontSize = 26.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(56.dp), textAlign = TextAlign.Center)
@@ -277,7 +276,7 @@ fun CardDetailDialog(model: AppModel, profile: Profile, owned: Owned, onKeyChang
                 }
                 Spacer(Modifier.height(18.dp))
                 OutlinedButton(onClick = { confirmRemove = true }) {
-                    Text("🗑 Aus der Sammlung entfernen", fontSize = 16.sp, color = Danger)
+                    Text(stringResource(R.string.remove_from_collection), fontSize = 16.sp, color = Danger)
                 }
                 Spacer(Modifier.height(24.dp))
             }
@@ -285,9 +284,9 @@ fun CardDetailDialog(model: AppModel, profile: Profile, owned: Owned, onKeyChang
     }
     if (confirmRemove) {
         ConfirmDialog(
-            title = "Karte entfernen?",
-            text = "«${card.name}» wird aus der Sammlung von ${profile.name} gelöscht.",
-            confirm = "Entfernen",
+            title = stringResource(R.string.remove_title),
+            text = stringResource(R.string.remove_text, card.name, profile.name),
+            confirm = stringResource(R.string.remove),
             onConfirm = {
                 confirmRemove = false
                 onClose()
@@ -376,7 +375,7 @@ private fun SetsList(model: AppModel, owned: List<Owned>, onOpen: (SetProgress) 
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    if (s.total > 0) "${s.ownedIds.size} von ${s.total} Karten" else "${s.ownedIds.size} Karten",
+                    if (s.total > 0) stringResource(R.string.set_progress, s.ownedIds.size, s.total) else cardsText(s.ownedIds.size),
                     fontSize = 16.sp, fontWeight = FontWeight.Bold, color = InkSoft,
                 )
             }
@@ -404,14 +403,14 @@ private fun SetDialog(model: AppModel, profile: Profile, set: SetProgress, onClo
             val list = cards
             when {
                 failed -> Column(Modifier.padding(24.dp)) {
-                    Text("Die Karten dieses Sets konnten nicht geladen werden. Ist das Internet an?", fontSize = 17.sp)
-                    TextButton(onClick = { attempt++ }) { Text("Nochmal versuchen", fontSize = 17.sp) }
+                    Text(stringResource(R.string.set_load_failed), fontSize = 17.sp)
+                    TextButton(onClick = { attempt++ }) { Text(stringResource(R.string.retry), fontSize = 17.sp) }
                 }
                 list == null -> Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 else -> {
                     val have = list.count { it.id in set.ownedIds }
                     Text(
-                        "$have von ${list.size} gesammelt – es fehlen noch ${list.size - have}",
+                        stringResource(R.string.set_have, have, list.size, list.size - have),
                         fontSize = 17.sp, fontWeight = FontWeight.Bold, color = profile.tint,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                     )

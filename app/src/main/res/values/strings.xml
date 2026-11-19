@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English is the fallback for every language without its own translation. -->
+<resources>
+    <string name="app_name">Card Scanner</string>
+
+    <!-- Tabs and start -->
+    <string name="tab_scan">Scan</string>
+    <string name="tab_collection">Collection</string>
+    <string name="tab_trade">Trade</string>
+    <string name="tab_more">More</string>
+    <string name="welcome_text">Scan your cards and find out what they are worth.</string>
+
+    <!-- Common -->
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+    <string name="delete">Delete</string>
+    <string name="yes">Yes ✔</string>
+    <string name="no">No</string>
+    <string name="error_offline">That didn\'t work. Is the internet on?</string>
+    <string name="no_price">no price</string>
+    <string name="loading">Loading …</string>
+    <string name="retry">Try again</string>
+    <plurals name="cards_count">
+        <item quantity="one">%d card</item>
+        <item quantity="other">%d cards</item>
+    </plurals>
+    <plurals name="cards_word">
+        <item quantity="one">card</item>
+        <item quantity="other">cards</item>
+    </plurals>
+
+    <!-- Scanner status -->
+    <string name="status_idle">Hold a card inside the frame</string>
+    <string name="status_closer">Come closer – the small number at the bottom must be sharp</string>
+    <string name="status_reading">Looking it up …</string>
+    <string name="status_not_found">I don\'t know this card – try again</string>
+    <string name="status_offline">No internet – scanning needs the internet</string>
+
+    <!-- Camera -->
+    <string name="camera_needed">The app needs the camera to scan cards.</string>
+    <string name="camera_allow">Allow camera</string>
+
+    <!-- Profiles -->
+    <string name="profile_new_title">Who collects?</string>
+    <string name="profile_edit_title">Edit profile</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_avatar">Your sign</string>
+    <string name="profile_color">Your colour</string>
+
+    <!-- Glitter -->
+    <string name="glitter_off">✨ Glitter?</string>
+    <string name="glitter_on">✨ Glitter ✔</string>
+    <string name="glitter_suffix">"  ✨ Glitter"</string>
+    <string name="glitter_hint">Does the whole card sparkle, not just the picture? Then it is often worth more.</string>
+
+    <!-- Search -->
+    <string name="search_button">🔎 Search</string>
+    <string name="search_title">Find a card</string>
+    <string name="search_label">Name of the card</string>
+    <string name="search_hint">Type the name printed at the top of the card.</string>
+    <string name="search_nothing">Nothing found. Is the name right?</string>
+    <string name="search_load_failed">I couldn\'t load this card.</string>
+
+    <!-- Scan screen -->
+    <string name="scan_for">Scan cards for %1$s</string>
+    <string name="scan_hint">Hold the cards up to the camera one after another.</string>
+    <string name="done">Done ✔</string>
+    <string name="unsure_title">Is this your card?</string>
+    <string name="owned_count">You have %d×</string>
+    <string name="owned_already">You already have %d×</string>
+    <string name="wrong">Wrong?</string>
+    <string name="fix_others">Or is it one of these?</string>
+    <string name="fix_search">🔎 Find the right card</string>
+    <string name="fix_remove">🗑 Take it off the pile</string>
+    <string name="review_title">%1$s\'s pile</string>
+    <plurals name="review_for_cards">
+        <item quantity="one">for %d card</item>
+        <item quantity="other">for %d cards</item>
+    </plurals>
+    <string name="review_question">Which cards go into the collection?</string>
+    <string name="review_none">No card selected</string>
+    <plurals name="review_add">
+        <item quantity="one">Add %d card to the collection</item>
+        <item quantity="other">Add %d cards to the collection</item>
+    </plurals>
+    <string name="review_discard">Just looking – save nothing</string>
+
+    <!-- Collection -->
+    <string name="no_cards_title">No cards yet</string>
+    <string name="no_cards_text">Scan cards for %1$s and tap “add to the collection” at the end.</string>
+    <string name="view_cards">Cards</string>
+    <string name="view_sets">Sets</string>
+    <string name="collection_worth">Your collection is worth</string>
+    <string name="treasure_chest">🏆 Your treasure chest</string>
+    <string name="sort_newest">Newest</string>
+    <string name="sort_value">Most valuable</string>
+    <string name="sort_name">A–Z</string>
+    <string name="no_favorites">No favourite cards yet. Tap a card and then the heart.</string>
+    <string name="price_from">%1$s · Cardmarket price of %2$s</string>
+    <string name="qty_total">%1$d pieces = CHF %2$s</string>
+    <string name="no_market_price">There is no known market price for this card.</string>
+    <string name="fact_set">Set</string>
+    <string name="fact_number">Number</string>
+    <string name="fact_rarity">Rarity</string>
+    <string name="fact_category">Kind</string>
+    <string name="fact_type">Type</string>
+    <string name="fact_hp">HP</string>
+    <string name="fact_stage">Stage</string>
+    <string name="fact_illustrator">Painted by</string>
+    <string name="quantity">How many</string>
+    <string name="remove_from_collection">🗑 Remove from the collection</string>
+    <string name="remove_title">Remove card?</string>
+    <string name="remove_text">“%1$s” will be deleted from %2$s\'s collection.</string>
+    <string name="remove">Remove</string>
+    <string name="set_progress">%1$d of %2$d cards</string>
+    <string name="set_load_failed">The cards of this set could not be loaded. Is the internet on?</string>
+    <string name="set_have">%1$d of %2$d collected – %3$d still missing</string>
+
+    <!-- Trade -->
+    <string name="trade_check">Trade check</string>
+    <string name="compare">Compare</string>
+    <string name="trade_give">I give</string>
+    <string name="trade_get">I get</string>
+    <string name="trade_from_collection">＋ From the collection</string>
+    <string name="trade_reset">Start over</string>
+    <string name="verdict_empty">Tap one side and scan the cards for it.</string>
+    <string name="verdict_fair">👍 Fair trade!</string>
+    <string name="verdict_get_more">🙂 You get CHF %1$s more</string>
+    <string name="verdict_give_more">🤔 You give away CHF %1$s more</string>
+    <string name="verdict_unpriced">Careful: one card has no known price.</string>
+    <string name="trade_side_active">● scanning here</string>
+    <string name="trade_side_tap">tap to scan here</string>
+    <string name="pick_title">Choose a card</string>
+    <string name="pick_empty">%1$s has no cards in the collection yet.</string>
+    <string name="compare_need_two">Comparing needs two collectors. Add a second profile under “More”.</string>
+    <string name="compare_who">Who?</string>
+    <string name="compare_with">With whom?</string>
+    <string name="compare_gives">🎁 %1$s has doubles that %2$s is missing</string>
+    <string name="compare_no_doubles">No matching doubles.</string>
+    <string name="compare_both">🤝 You both have</string>
+    <string name="compare_no_same">No cards in common yet.</string>
+    <string name="compare_only">Only %1$s has</string>
+
+    <!-- More -->
+    <string name="more_title">More</string>
+    <string name="edit">Edit</string>
+    <string name="add_person">＋ New person</string>
+    <plurals name="profile_summary">
+        <item quantity="one">%1$d card · CHF %2$s</item>
+        <item quantity="other">%1$d cards · CHF %2$s</item>
+    </plurals>
+    <string name="section_prices">Prices</string>
+    <string name="prices_info">Prices come from the Cardmarket marketplace (Europe) and apply to cards in good condition. They are a guide – special glittering versions can be worth more.</string>
+    <string name="exchange_rate">Exchange rate: 1 € = CHF %1$s</string>
+    <string name="exchange_rate_date">"Exchange rate: 1 € = CHF %1$s (as of %2$s)"</string>
+    <string name="refresh_prices">Refresh all prices</string>
+    <string name="refresh_progress">%1$d of %2$d cards …</string>
+    <string name="prices_current">All prices are up to date ✔</string>
+    <plurals name="prices_failed">
+        <item quantity="one">Done – %d card could not be loaded.</item>
+        <item quantity="other">Done – %d cards could not be loaded.</item>
+    </plurals>
+    <string name="section_backup">Backup</string>
+    <string name="backup_info">All collections are only on this phone. With a backup they are not lost if the phone breaks.</string>
+    <string name="backup_export">Back up</string>
+    <string name="backup_import">Restore</string>
+    <string name="backup_filename">card-collection-%1$s.json</string>
+    <string name="backup_saved">Backup saved ✔</string>
+    <string name="backup_save_failed">Saving didn\'t work.</string>
+    <string name="backup_read_failed">The file could not be read.</string>
+    <string name="delete_profile_title">Delete %1$s?</string>
+    <plurals name="delete_profile_with_cards">
+        <item quantity="one">%1$s\'s collection with %2$d card will be deleted too.</item>
+        <item quantity="other">%1$s\'s collection with %2$d cards will be deleted too.</item>
+    </plurals>
+    <string name="delete_profile_empty">The profile will be deleted.</string>
+    <string name="import_title">Restore backup?</string>
+    <string name="import_text">All current profiles and collections will be replaced by the backup.</string>
+    <string name="replace">Replace</string>
+    <string name="import_done">Backup restored ✔</string>
+    <string name="import_invalid">This is not a valid backup.</string>
+</resources>

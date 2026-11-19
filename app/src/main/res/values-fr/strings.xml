@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--   is the non-breaking space French puts before ? ! : and inside « ». -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Scanner de cartes</string>
+
+    <string name="tab_scan">Scanner</string>
+    <string name="tab_collection">Collection</string>
+    <string name="tab_trade">Échanger</string>
+    <string name="tab_more">Plus</string>
+    <string name="welcome_text">Scanne tes cartes et découvre combien elles valent.</string>
+
+    <string name="save">Enregistrer</string>
+    <string name="cancel">Annuler</string>
+    <string name="back">Retour</string>
+    <string name="delete">Supprimer</string>
+    <string name="yes">Oui ✔</string>
+    <string name="no">Non</string>
+    <string name="error_offline">Ça n\'a pas marché. Internet est-il activé ?</string>
+    <string name="no_price">pas de prix</string>
+    <string name="loading">Chargement …</string>
+    <string name="retry">Réessayer</string>
+    <plurals name="cards_count">
+        <item quantity="one">%d carte</item>
+        <item quantity="other">%d cartes</item>
+        <item quantity="many">%d cartes</item>
+    </plurals>
+    <plurals name="cards_word" tools:ignore="ImpliedQuantity">
+        <item quantity="one">carte</item>
+        <item quantity="other">cartes</item>
+        <item quantity="many">cartes</item>
+    </plurals>
+
+    <string name="status_idle">Tiens une carte dans le cadre</string>
+    <string name="status_closer">Plus près – le petit numéro en bas doit être net</string>
+    <string name="status_reading">Je cherche …</string>
+    <string name="status_not_found">Je ne connais pas cette carte – réessaie</string>
+    <string name="status_offline">Pas d\'internet – le scan a besoin d\'internet</string>
+
+    <string name="camera_needed">Pour scanner, l\'app a besoin de la caméra.</string>
+    <string name="camera_allow">Autoriser la caméra</string>
+
+    <string name="profile_new_title">Qui collectionne ?</string>
+    <string name="profile_edit_title">Modifier le profil</string>
+    <string name="profile_name">Prénom</string>
+    <string name="profile_avatar">Ton symbole</string>
+    <string name="profile_color">Ta couleur</string>
+
+    <string name="glitter_off">✨ Brille ?</string>
+    <string name="glitter_on">✨ Brille ✔</string>
+    <string name="glitter_suffix">"  ✨ Brillante"</string>
+    <string name="glitter_hint">Toute la carte brille, pas seulement l\'image ? Alors elle vaut souvent plus.</string>
+
+    <string name="search_button">🔎 Chercher</string>
+    <string name="search_title">Chercher une carte</string>
+    <string name="search_label">Nom de la carte</string>
+    <string name="search_hint">Tape le nom écrit en haut de la carte.</string>
+    <string name="search_nothing">Rien trouvé. Le nom est-il juste ?</string>
+    <string name="search_load_failed">Je n\'ai pas pu charger cette carte.</string>
+
+    <string name="scan_for">Scanner des cartes pour %1$s</string>
+    <string name="scan_hint">Montre les cartes à la caméra l\'une après l\'autre.</string>
+    <string name="done">Terminé ✔</string>
+    <string name="unsure_title">C\'est ta carte ?</string>
+    <string name="owned_count">Tu l\'as %d×</string>
+    <string name="owned_already">Tu l\'as déjà %d×</string>
+    <string name="wrong">Faux ?</string>
+    <string name="fix_others">Ou c\'est l\'une de celles-ci ?</string>
+    <string name="fix_search">🔎 Chercher la bonne carte</string>
+    <string name="fix_remove">🗑 Retirer de la pile</string>
+    <string name="review_title">Pile de %1$s</string>
+    <plurals name="review_for_cards">
+        <item quantity="one">pour %d carte</item>
+        <item quantity="other">pour %d cartes</item>
+        <item quantity="many">pour %d cartes</item>
+    </plurals>
+    <string name="review_question">Quelles cartes vont dans la collection ?</string>
+    <string name="review_none">Aucune carte choisie</string>
+    <plurals name="review_add">
+        <item quantity="one">%d carte dans la collection</item>
+        <item quantity="other">%d cartes dans la collection</item>
+        <item quantity="many">%d cartes dans la collection</item>
+    </plurals>
+    <string name="review_discard">Juste regardé – ne rien enregistrer</string>
+
+    <string name="no_cards_title">Pas encore de cartes</string>
+    <string name="no_cards_text">Scanne des cartes pour %1$s et touche « dans la collection » à la fin.</string>
+    <string name="view_cards">Cartes</string>
+    <string name="view_sets">Séries</string>
+    <string name="collection_worth">Ta collection vaut</string>
+    <string name="treasure_chest">🏆 Ton coffre au trésor</string>
+    <string name="sort_newest">Récentes</string>
+    <string name="sort_value">Plus chères</string>
+    <string name="sort_name">A–Z</string>
+    <string name="no_favorites">Pas encore de cartes préférées. Touche une carte, puis le cœur.</string>
+    <string name="price_from">%1$s · prix Cardmarket du %2$s</string>
+    <string name="qty_total">%1$d exemplaires = CHF %2$s</string>
+    <string name="no_market_price">Aucun prix du marché n\'est connu pour cette carte.</string>
+    <string name="fact_set">Série</string>
+    <string name="fact_number">Numéro</string>
+    <string name="fact_rarity">Rareté</string>
+    <string name="fact_category">Catégorie</string>
+    <string name="fact_type">Type</string>
+    <string name="fact_hp">PV</string>
+    <string name="fact_stage">Niveau</string>
+    <string name="fact_illustrator">Illustrée par</string>
+    <string name="quantity">Nombre</string>
+    <string name="remove_from_collection">🗑 Retirer de la collection</string>
+    <string name="remove_title">Retirer la carte ?</string>
+    <string name="remove_text">« %1$s » sera supprimée de la collection de %2$s.</string>
+    <string name="remove">Retirer</string>
+    <string name="set_progress">%1$d sur %2$d cartes</string>
+    <string name="set_load_failed">Les cartes de cette série n\'ont pas pu être chargées. Internet est-il activé ?</string>
+    <string name="set_have">%1$d sur %2$d collectionnées – il en manque encore %3$d</string>
+
+    <string name="trade_check">Vérif. d\'échange</string>
+    <string name="compare">Comparer</string>
+    <string name="trade_give">Je donne</string>
+    <string name="trade_get">Je reçois</string>
+    <string name="trade_from_collection">＋ De la collection</string>
+    <string name="trade_reset">Recommencer</string>
+    <string name="verdict_empty">Touche un côté et scanne les cartes pour lui.</string>
+    <string name="verdict_fair">👍 Échange équitable !</string>
+    <string name="verdict_get_more">🙂 Tu reçois CHF %1$s de plus</string>
+    <string name="verdict_give_more">🤔 Tu donnes CHF %1$s de plus</string>
+    <string name="verdict_unpriced">Attention : une carte n\'a pas de prix connu.</string>
+    <string name="trade_side_active">● scanne ici</string>
+    <string name="trade_side_tap">toucher pour scanner</string>
+    <string name="pick_title">Choisir une carte</string>
+    <string name="pick_empty">%1$s n\'a pas encore de cartes dans la collection.</string>
+    <string name="compare_need_two">Pour comparer, il faut deux collectionneurs. Crée un deuxième profil sous « Plus ».</string>
+    <string name="compare_who">Qui ?</string>
+    <string name="compare_with">Avec qui ?</string>
+    <string name="compare_gives">🎁 %1$s a en double – manque à %2$s</string>
+    <string name="compare_no_doubles">Pas de doubles qui conviennent.</string>
+    <string name="compare_both">🤝 Vous les avez tous les deux</string>
+    <string name="compare_no_same">Pas encore de cartes en commun.</string>
+    <string name="compare_only">Seulement chez %1$s</string>
+
+    <string name="more_title">Plus</string>
+    <string name="edit">Modifier</string>
+    <string name="add_person">＋ Nouvelle personne</string>
+    <plurals name="profile_summary">
+        <item quantity="one">%1$d carte · CHF %2$s</item>
+        <item quantity="other">%1$d cartes · CHF %2$s</item>
+        <item quantity="many">%1$d cartes · CHF %2$s</item>
+    </plurals>
+    <string name="section_prices">Prix</string>
+    <string name="prices_info">Les prix viennent de la place de marché Cardmarket (Europe) et valent pour des cartes en bon état. Ce sont des repères – les versions brillantes spéciales peuvent valoir plus.</string>
+    <string name="exchange_rate">Taux de change : 1 € = CHF %1$s</string>
+    <string name="exchange_rate_date">"Taux de change : 1 € = CHF %1$s (au %2$s)"</string>
+    <string name="refresh_prices">Actualiser tous les prix</string>
+    <string name="refresh_progress">%1$d sur %2$d cartes …</string>
+    <string name="prices_current">Tous les prix sont à jour ✔</string>
+    <plurals name="prices_failed">
+        <item quantity="one">Terminé – %d carte n\'a pas pu être chargée.</item>
+        <item quantity="other">Terminé – %d cartes n\'ont pas pu être chargées.</item>
+        <item quantity="many">Terminé – %d cartes n\'ont pas pu être chargées.</item>
+    </plurals>
+    <string name="section_backup">Sauvegarde</string>
+    <string name="backup_info">Toutes les collections sont seulement sur ce téléphone. Avec une sauvegarde, elles ne sont pas perdues si le téléphone se casse.</string>
+    <string name="backup_export">Sauvegarder</string>
+    <string name="backup_import">Restaurer</string>
+    <string name="backup_filename">collection-cartes-%1$s.json</string>
+    <string name="backup_saved">Sauvegarde enregistrée ✔</string>
+    <string name="backup_save_failed">L\'enregistrement n\'a pas marché.</string>
+    <string name="backup_read_failed">Le fichier n\'a pas pu être lu.</string>
+    <string name="delete_profile_title">Supprimer %1$s ?</string>
+    <plurals name="delete_profile_with_cards">
+        <item quantity="one">La collection de %1$s avec %2$d carte sera aussi supprimée.</item>
+        <item quantity="other">La collection de %1$s avec %2$d cartes sera aussi supprimée.</item>
+        <item quantity="many">La collection de %1$s avec %2$d cartes sera aussi supprimée.</item>
+    </plurals>
+    <string name="delete_profile_empty">Le profil sera supprimé.</string>
+    <string name="import_title">Restaurer la sauvegarde ?</string>
+    <string name="import_text">Tous les profils et collections actuels seront remplacés par la sauvegarde.</string>
+    <string name="replace">Remplacer</string>
+    <string name="import_done">Sauvegarde restaurée ✔</string>
+    <string name="import_invalid">Ce n\'est pas une sauvegarde valide.</string>
+</resources>

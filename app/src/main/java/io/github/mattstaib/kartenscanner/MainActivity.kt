@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -52,7 +53,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val Tabs = listOf("📷" to "Scannen", "🃏" to "Sammlung", "🔁" to "Tauschen", "⚙️" to "Mehr")
+private val Tabs = listOf("📷" to R.string.tab_scan, "🃏" to R.string.tab_collection, "🔁" to R.string.tab_trade, "⚙️" to R.string.tab_more)
 
 @Composable
 fun App(model: AppModel) {
@@ -66,9 +67,9 @@ fun App(model: AppModel) {
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text("🃏✨", fontSize = 72.sp)
-                Text("Kartenscanner", fontSize = 34.sp, fontWeight = FontWeight.Black, color = Ink)
+                Text(stringResource(R.string.app_name), fontSize = 34.sp, fontWeight = FontWeight.Black, color = Ink)
                 Text(
-                    "Scanne deine Karten und finde heraus, was sie wert sind.",
+                    stringResource(R.string.welcome_text),
                     fontSize = 18.sp, color = InkSoft, textAlign = TextAlign.Center,
                 )
             }
@@ -86,7 +87,7 @@ fun App(model: AppModel) {
                         selected = tab == i,
                         onClick = { tab = i },
                         icon = { Text(icon, fontSize = 24.sp) },
-                        label = { Text(label, fontSize = 14.sp, fontWeight = if (tab == i) FontWeight.Black else FontWeight.Normal) },
+                        label = { Text(stringResource(label), fontSize = 14.sp, fontWeight = if (tab == i) FontWeight.Black else FontWeight.Normal) },
                         colors = NavigationBarItemDefaults.colors(indicatorColor = Color(0xFFFFE3A3)),
                     )
                 }

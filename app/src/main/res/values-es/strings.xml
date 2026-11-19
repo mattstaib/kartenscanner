@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Escáner de cartas</string>
+
+    <string name="tab_scan">Escanear</string>
+    <string name="tab_collection">Colección</string>
+    <string name="tab_trade">Cambiar</string>
+    <string name="tab_more">Más</string>
+    <string name="welcome_text">Escanea tus cartas y descubre cuánto valen.</string>
+
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="back">Volver</string>
+    <string name="delete">Borrar</string>
+    <string name="yes">Sí ✔</string>
+    <string name="no">No</string>
+    <string name="error_offline">No ha funcionado. ¿Está conectado internet?</string>
+    <string name="no_price">sin precio</string>
+    <string name="loading">Cargando …</string>
+    <string name="retry">Reintentar</string>
+    <plurals name="cards_count">
+        <item quantity="one">%d carta</item>
+        <item quantity="other">%d cartas</item>
+        <item quantity="many">%d cartas</item>
+    </plurals>
+    <plurals name="cards_word">
+        <item quantity="one">carta</item>
+        <item quantity="other">cartas</item>
+        <item quantity="many">cartas</item>
+    </plurals>
+
+    <string name="status_idle">Pon una carta dentro del marco</string>
+    <string name="status_closer">Más cerca – el número pequeño de abajo debe verse nítido</string>
+    <string name="status_reading">Estoy buscando …</string>
+    <string name="status_not_found">No conozco esta carta – inténtalo otra vez</string>
+    <string name="status_offline">Sin internet – escanear necesita internet</string>
+
+    <string name="camera_needed">Para escanear, la app necesita la cámara.</string>
+    <string name="camera_allow">Permitir la cámara</string>
+
+    <string name="profile_new_title">¿Quién colecciona?</string>
+    <string name="profile_edit_title">Cambiar perfil</string>
+    <string name="profile_name">Nombre</string>
+    <string name="profile_avatar">Tu símbolo</string>
+    <string name="profile_color">Tu color</string>
+
+    <string name="glitter_off">✨ ¿Brilla?</string>
+    <string name="glitter_on">✨ Brilla ✔</string>
+    <string name="glitter_suffix">"  ✨ Brillante"</string>
+    <string name="glitter_hint">¿Brilla toda la carta y no solo la imagen? Entonces suele valer más.</string>
+
+    <string name="search_button">🔎 Buscar</string>
+    <string name="search_title">Buscar una carta</string>
+    <string name="search_label">Nombre de la carta</string>
+    <string name="search_hint">Escribe el nombre que aparece arriba en la carta.</string>
+    <string name="search_nothing">No he encontrado nada. ¿Está bien el nombre?</string>
+    <string name="search_load_failed">No he podido cargar esta carta.</string>
+
+    <string name="scan_for">Escanear cartas para %1$s</string>
+    <string name="scan_hint">Pon las cartas delante de la cámara una tras otra.</string>
+    <string name="done">Listo ✔</string>
+    <string name="unsure_title">¿Es tu carta?</string>
+    <string name="owned_count">La tienes %d×</string>
+    <string name="owned_already">Ya la tienes %d×</string>
+    <string name="wrong">¿Mal?</string>
+    <string name="fix_others">¿O es una de estas?</string>
+    <string name="fix_search">🔎 Buscar la carta correcta</string>
+    <string name="fix_remove">🗑 Quitar del montón</string>
+    <string name="review_title">Montón de %1$s</string>
+    <plurals name="review_for_cards">
+        <item quantity="one">por %d carta</item>
+        <item quantity="other">por %d cartas</item>
+        <item quantity="many">por %d cartas</item>
+    </plurals>
+    <string name="review_question">¿Qué cartas van a la colección?</string>
+    <string name="review_none">Ninguna carta elegida</string>
+    <plurals name="review_add">
+        <item quantity="one">%d carta a la colección</item>
+        <item quantity="other">%d cartas a la colección</item>
+        <item quantity="many">%d cartas a la colección</item>
+    </plurals>
+    <string name="review_discard">Solo he mirado – no guardar nada</string>
+
+    <string name="no_cards_title">Todavía no hay cartas</string>
+    <string name="no_cards_text">Escanea cartas para %1$s y al final toca «a la colección».</string>
+    <string name="view_cards">Cartas</string>
+    <string name="view_sets">Sets</string>
+    <string name="collection_worth">Tu colección vale</string>
+    <string name="treasure_chest">🏆 Tu cofre del tesoro</string>
+    <string name="sort_newest">Recientes</string>
+    <string name="sort_value">Más valiosas</string>
+    <string name="sort_name">A–Z</string>
+    <string name="no_favorites">Todavía no hay cartas favoritas. Toca una carta y luego el corazón.</string>
+    <string name="price_from">%1$s · precio de Cardmarket del %2$s</string>
+    <string name="qty_total">%1$d unidades = CHF %2$s</string>
+    <string name="no_market_price">No se conoce un precio de mercado para esta carta.</string>
+    <string name="fact_set">Set</string>
+    <string name="fact_number">Número</string>
+    <string name="fact_rarity">Rareza</string>
+    <string name="fact_category">Categoría</string>
+    <string name="fact_type">Tipo</string>
+    <string name="fact_hp">PS</string>
+    <string name="fact_stage">Fase</string>
+    <string name="fact_illustrator">Ilustrada por</string>
+    <string name="quantity">Cantidad</string>
+    <string name="remove_from_collection">🗑 Quitar de la colección</string>
+    <string name="remove_title">¿Quitar la carta?</string>
+    <string name="remove_text">«%1$s» se borrará de la colección de %2$s.</string>
+    <string name="remove">Quitar</string>
+    <string name="set_progress">%1$d de %2$d cartas</string>
+    <string name="set_load_failed">No se han podido cargar las cartas de este set. ¿Está conectado internet?</string>
+    <string name="set_have">%1$d de %2$d conseguidas – faltan todavía %3$d</string>
+
+    <string name="trade_check">Revisar cambio</string>
+    <string name="compare">Comparar</string>
+    <string name="trade_give">Yo doy</string>
+    <string name="trade_get">Yo recibo</string>
+    <string name="trade_from_collection">＋ De la colección</string>
+    <string name="trade_reset">Empezar de nuevo</string>
+    <string name="verdict_empty">Toca un lado y escanea sus cartas.</string>
+    <string name="verdict_fair">👍 ¡Cambio justo!</string>
+    <string name="verdict_get_more">🙂 Recibes CHF %1$s más</string>
+    <string name="verdict_give_more">🤔 Das CHF %1$s más</string>
+    <string name="verdict_unpriced">Atención: no se conoce el precio de una carta.</string>
+    <string name="trade_side_active">● escanea aquí</string>
+    <string name="trade_side_tap">toca para escanear</string>
+    <string name="pick_title">Elegir una carta</string>
+    <string name="pick_empty">%1$s todavía no tiene cartas en la colección.</string>
+    <string name="compare_need_two">Para comparar hacen falta dos coleccionistas. Crea un segundo perfil en «Más».</string>
+    <string name="compare_who">¿Quién?</string>
+    <string name="compare_with">¿Con quién?</string>
+    <string name="compare_gives">🎁 %1$s tiene repetidas – le faltan a %2$s</string>
+    <string name="compare_no_doubles">No hay repetidas que sirvan.</string>
+    <string name="compare_both">🤝 Las tenéis los dos</string>
+    <string name="compare_no_same">Todavía no hay cartas en común.</string>
+    <string name="compare_only">Solo %1$s tiene</string>
+
+    <string name="more_title">Más</string>
+    <string name="edit">Cambiar</string>
+    <string name="add_person">＋ Nueva persona</string>
+    <plurals name="profile_summary">
+        <item quantity="one">%1$d carta · CHF %2$s</item>
+        <item quantity="other">%1$d cartas · CHF %2$s</item>
+        <item quantity="many">%1$d cartas · CHF %2$s</item>
+    </plurals>
+    <string name="section_prices">Precios</string>
+    <string name="prices_info">Los precios vienen del mercado Cardmarket (Europa) y valen para cartas en buen estado. Son orientativos – las versiones brillantes especiales pueden valer más.</string>
+    <string name="exchange_rate">Cambio: 1 € = CHF %1$s</string>
+    <string name="exchange_rate_date">"Cambio: 1 € = CHF %1$s (a %2$s)"</string>
+    <string name="refresh_prices">Actualizar todos los precios</string>
+    <string name="refresh_progress">%1$d de %2$d cartas …</string>
+    <string name="prices_current">Todos los precios están al día ✔</string>
+    <plurals name="prices_failed">
+        <item quantity="one">Listo – %d carta no se ha podido cargar.</item>
+        <item quantity="other">Listo – %d cartas no se han podido cargar.</item>
+        <item quantity="many">Listo – %d cartas no se han podido cargar.</item>
+    </plurals>
+    <string name="section_backup">Copia de seguridad</string>
+    <string name="backup_info">Todas las colecciones están solo en este móvil. Con una copia de seguridad no se pierden si el móvil se rompe.</string>
+    <string name="backup_export">Guardar copia</string>
+    <string name="backup_import">Restaurar</string>
+    <string name="backup_filename">coleccion-cartas-%1$s.json</string>
+    <string name="backup_saved">Copia guardada ✔</string>
+    <string name="backup_save_failed">No se ha podido guardar.</string>
+    <string name="backup_read_failed">No se ha podido leer el archivo.</string>
+    <string name="delete_profile_title">¿Borrar a %1$s?</string>
+    <plurals name="delete_profile_with_cards">
+        <item quantity="one">También se borrará la colección de %1$s con %2$d carta.</item>
+        <item quantity="other">También se borrará la colección de %1$s con %2$d cartas.</item>
+        <item quantity="many">También se borrará la colección de %1$s con %2$d cartas.</item>
+    </plurals>
+    <string name="delete_profile_empty">Se borrará el perfil.</string>
+    <string name="import_title">¿Restaurar la copia?</string>
+    <string name="import_text">Todos los perfiles y colecciones actuales se sustituirán por la copia.</string>
+    <string name="replace">Sustituir</string>
+    <string name="import_done">Copia restaurada ✔</string>
+    <string name="import_invalid">Esto no es una copia de seguridad válida.</string>
+</resources>

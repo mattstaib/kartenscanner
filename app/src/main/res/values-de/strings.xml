@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Swiss spelling: "ss" instead of "ß". -->
+<resources>
+    <string name="app_name">Kartenscanner</string>
+
+    <string name="tab_scan">Scannen</string>
+    <string name="tab_collection">Sammlung</string>
+    <string name="tab_trade">Tauschen</string>
+    <string name="tab_more">Mehr</string>
+    <string name="welcome_text">Scanne deine Karten und finde heraus, was sie wert sind.</string>
+
+    <string name="save">Speichern</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="back">Zurück</string>
+    <string name="delete">Löschen</string>
+    <string name="yes">Ja ✔</string>
+    <string name="no">Nein</string>
+    <string name="error_offline">Das hat nicht geklappt. Ist das Internet an?</string>
+    <string name="no_price">kein Preis</string>
+    <string name="loading">Lädt …</string>
+    <string name="retry">Nochmal versuchen</string>
+    <plurals name="cards_count">
+        <item quantity="one">%d Karte</item>
+        <item quantity="other">%d Karten</item>
+    </plurals>
+    <plurals name="cards_word">
+        <item quantity="one">Karte</item>
+        <item quantity="other">Karten</item>
+    </plurals>
+
+    <string name="status_idle">Halte eine Karte in den Rahmen</string>
+    <string name="status_closer">Näher ran – die kleine Nummer unten muss scharf sein</string>
+    <string name="status_reading">Ich schaue nach …</string>
+    <string name="status_not_found">Diese Karte kenne ich nicht – versuch es nochmal</string>
+    <string name="status_offline">Kein Internet – Scannen braucht Internet</string>
+
+    <string name="camera_needed">Zum Scannen braucht die App die Kamera.</string>
+    <string name="camera_allow">Kamera erlauben</string>
+
+    <string name="profile_new_title">Wer sammelt?</string>
+    <string name="profile_edit_title">Profil ändern</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_avatar">Dein Zeichen</string>
+    <string name="profile_color">Deine Farbe</string>
+
+    <string name="glitter_off">✨ Glitzert?</string>
+    <string name="glitter_on">✨ Glitzert ✔</string>
+    <string name="glitter_suffix">"  ✨ Glitzer"</string>
+    <string name="glitter_hint">Glitzert die ganze Karte, nicht nur das Bild? Dann ist sie oft mehr wert.</string>
+
+    <string name="search_button">🔎 Suchen</string>
+    <string name="search_title">Karte suchen</string>
+    <string name="search_label">Name der Karte</string>
+    <string name="search_hint">Tippe den Namen ein, der oben auf der Karte steht.</string>
+    <string name="search_nothing">Nichts gefunden. Stimmt der Name?</string>
+    <string name="search_load_failed">Diese Karte konnte ich nicht laden.</string>
+
+    <string name="scan_for">Karten für %1$s scannen</string>
+    <string name="scan_hint">Halte eine Karte nach der anderen vor die Kamera.</string>
+    <string name="done">Fertig ✔</string>
+    <string name="unsure_title">Ist das deine Karte?</string>
+    <string name="owned_count">Hast du %d×</string>
+    <string name="owned_already">Hast du schon %d×</string>
+    <string name="wrong">Falsch?</string>
+    <string name="fix_others">Oder ist es eine von diesen?</string>
+    <string name="fix_search">🔎 Richtige Karte suchen</string>
+    <string name="fix_remove">🗑 Aus dem Stapel nehmen</string>
+    <string name="review_title">Stapel von %1$s</string>
+    <plurals name="review_for_cards">
+        <item quantity="one">für %d Karte</item>
+        <item quantity="other">für %d Karten</item>
+    </plurals>
+    <string name="review_question">Welche Karten sollen in die Sammlung?</string>
+    <string name="review_none">Keine Karte ausgewählt</string>
+    <plurals name="review_add">
+        <item quantity="one">%d Karte in die Sammlung</item>
+        <item quantity="other">%d Karten in die Sammlung</item>
+    </plurals>
+    <string name="review_discard">Nur geschaut – nichts speichern</string>
+
+    <string name="no_cards_title">Noch keine Karten</string>
+    <string name="no_cards_text">Scanne Karten für %1$s und tippe am Schluss auf «in die Sammlung».</string>
+    <string name="view_cards">Karten</string>
+    <string name="view_sets">Sets</string>
+    <string name="collection_worth">Deine Sammlung ist wert</string>
+    <string name="treasure_chest">🏆 Deine Schatzkiste</string>
+    <string name="sort_newest">Neueste</string>
+    <string name="sort_value">Wertvollste</string>
+    <string name="sort_name">A–Z</string>
+    <string name="no_favorites">Noch keine Lieblingskarten. Tippe auf eine Karte und dann auf das Herz.</string>
+    <string name="price_from">%1$s · Cardmarket-Preis vom %2$s</string>
+    <string name="qty_total">%1$d Stück = CHF %2$s</string>
+    <string name="no_market_price">Für diese Karte ist kein Marktpreis bekannt.</string>
+    <string name="fact_set">Set</string>
+    <string name="fact_number">Nummer</string>
+    <string name="fact_rarity">Seltenheit</string>
+    <string name="fact_category">Art</string>
+    <string name="fact_type">Typ</string>
+    <string name="fact_hp">KP</string>
+    <string name="fact_stage">Stufe</string>
+    <string name="fact_illustrator">Gemalt von</string>
+    <string name="quantity">Anzahl</string>
+    <string name="remove_from_collection">🗑 Aus der Sammlung entfernen</string>
+    <string name="remove_title">Karte entfernen?</string>
+    <string name="remove_text">«%1$s» wird aus der Sammlung von %2$s gelöscht.</string>
+    <string name="remove">Entfernen</string>
+    <string name="set_progress">%1$d von %2$d Karten</string>
+    <string name="set_load_failed">Die Karten dieses Sets konnten nicht geladen werden. Ist das Internet an?</string>
+    <string name="set_have">%1$d von %2$d gesammelt – es fehlen noch %3$d</string>
+
+    <string name="trade_check">Tausch-Check</string>
+    <string name="compare">Vergleich</string>
+    <string name="trade_give">Ich gebe</string>
+    <string name="trade_get">Ich bekomme</string>
+    <string name="trade_from_collection">＋ Aus der Sammlung</string>
+    <string name="trade_reset">Neu anfangen</string>
+    <string name="verdict_empty">Tippe auf eine Seite und scanne die Karten dafür.</string>
+    <string name="verdict_fair">👍 Fairer Tausch!</string>
+    <string name="verdict_get_more">🙂 Du bekommst CHF %1$s mehr</string>
+    <string name="verdict_give_more">🤔 Du gibst CHF %1$s mehr her</string>
+    <string name="verdict_unpriced">Achtung: Für eine Karte ist kein Preis bekannt.</string>
+    <string name="trade_side_active">● scannt hierhin</string>
+    <string name="trade_side_tap">antippen zum Scannen</string>
+    <string name="pick_title">Karte wählen</string>
+    <string name="pick_empty">%1$s hat noch keine Karten in der Sammlung.</string>
+    <string name="compare_need_two">Zum Vergleichen braucht es zwei Sammlerinnen oder Sammler. Lege unter «Mehr» ein zweites Profil an.</string>
+    <string name="compare_who">Wer?</string>
+    <string name="compare_with">Mit wem?</string>
+    <string name="compare_gives">🎁 %1$s hat doppelt – fehlt %2$s</string>
+    <string name="compare_no_doubles">Keine passenden Doppelten.</string>
+    <string name="compare_both">🤝 Habt ihr beide</string>
+    <string name="compare_no_same">Noch keine gleichen Karten.</string>
+    <string name="compare_only">Nur %1$s hat</string>
+
+    <string name="more_title">Mehr</string>
+    <string name="edit">Ändern</string>
+    <string name="add_person">＋ Neue Person</string>
+    <plurals name="profile_summary">
+        <item quantity="one">%1$d Karte · CHF %2$s</item>
+        <item quantity="other">%1$d Karten · CHF %2$s</item>
+    </plurals>
+    <string name="section_prices">Preise</string>
+    <string name="prices_info">Die Preise kommen vom Marktplatz Cardmarket (Europa) und gelten für gut erhaltene Karten. Es sind Richtwerte – glitzernde Sonderversionen können mehr wert sein.</string>
+    <string name="exchange_rate">Wechselkurs: 1 € = CHF %1$s</string>
+    <string name="exchange_rate_date">"Wechselkurs: 1 € = CHF %1$s (Stand %2$s)"</string>
+    <string name="refresh_prices">Alle Preise auffrischen</string>
+    <string name="refresh_progress">%1$d von %2$d Karten …</string>
+    <string name="prices_current">Alle Preise sind aktuell ✔</string>
+    <plurals name="prices_failed">
+        <item quantity="one">Fertig – %d Karte konnte nicht geladen werden.</item>
+        <item quantity="other">Fertig – %d Karten konnten nicht geladen werden.</item>
+    </plurals>
+    <string name="section_backup">Sicherung</string>
+    <string name="backup_info">Alle Sammlungen liegen nur auf diesem Handy. Mit einer Sicherung gehen sie nicht verloren, wenn das Handy kaputtgeht.</string>
+    <string name="backup_export">Sichern</string>
+    <string name="backup_import">Wiederherstellen</string>
+    <string name="backup_filename">kartensammlung-%1$s.json</string>
+    <string name="backup_saved">Sicherung gespeichert ✔</string>
+    <string name="backup_save_failed">Speichern hat nicht geklappt.</string>
+    <string name="backup_read_failed">Die Datei konnte nicht gelesen werden.</string>
+    <string name="delete_profile_title">%1$s löschen?</string>
+    <plurals name="delete_profile_with_cards">
+        <item quantity="one">Die Sammlung von %1$s mit %2$d Karte wird auch gelöscht.</item>
+        <item quantity="other">Die Sammlung von %1$s mit %2$d Karten wird auch gelöscht.</item>
+    </plurals>
+    <string name="delete_profile_empty">Das Profil wird gelöscht.</string>
+    <string name="import_title">Sicherung einspielen?</string>
+    <string name="import_text">Alle jetzigen Profile und Sammlungen werden durch die Sicherung ersetzt.</string>
+    <string name="replace">Ersetzen</string>
+    <string name="import_done">Sicherung eingespielt ✔</string>
+    <string name="import_invalid">Das ist keine gültige Sicherung.</string>
+</resources>

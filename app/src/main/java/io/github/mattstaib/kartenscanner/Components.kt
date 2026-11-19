@@ -64,6 +64,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -77,6 +79,9 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import coil.compose.AsyncImage
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
@@ -101,6 +106,10 @@ val Avatars = listOf(
 )
 
 val Profile.tint: Color get() = ProfileColors[color.mod(ProfileColors.size)]
+
+/** "3 cards" in the app language. */
+@Composable
+fun cardsText(n: Int): String = pluralStringResource(R.plurals.cards_count, n, n)
 
 /** A card counts as a "treasure" from this value (CHF) upwards. */
 const val TREASURE_CHF = 5.0
@@ -244,7 +253,7 @@ fun GlitterToggle(on: Boolean, modifier: Modifier = Modifier, onToggle: () -> Un
             .clickable(onClick = onToggle)
             .padding(horizontal = 12.dp, vertical = 5.dp),
     ) {
-        Text(if (on) "✨ Glitzert ✔" else "✨ Glitzert?", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1)
+        Text(stringResource(if (on) R.string.glitter_on else R.string.glitter_off), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1)
     }
 }
 
@@ -331,19 +340,19 @@ fun ProfileEditor(model: AppModel, existing: Profile?, onDone: () -> Unit, canCa
     var color by remember { mutableIntStateOf(existing?.color ?: (model.data.profiles.size % ProfileColors.size)) }
     AlertDialog(
         onDismissRequest = { if (canCancel) onDone() },
-        title = { Text(if (existing == null) "Wer sammelt?" else "Profil ändern", fontWeight = FontWeight.Black) },
+        title = { Text(stringResource(if (existing == null) R.string.profile_new_title else R.string.profile_edit_title), fontWeight = FontWeight.Black) },
         text = {
             Column {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(14) },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.profile_name)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(14.dp))
-                Text("Dein Zeichen", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.profile_avatar), fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 Avatars.chunked(8).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -360,7 +369,7 @@ fun ProfileEditor(model: AppModel, existing: Profile?, onDone: () -> Unit, canCa
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                Text("Deine Farbe", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.profile_color), fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     ProfileColors.forEachIndexed { i, c ->
@@ -383,10 +392,10 @@ fun ProfileEditor(model: AppModel, existing: Profile?, onDone: () -> Unit, canCa
                     model.saveProfile(existing?.id, name.trim(), color, avatar)
                     onDone()
                 },
-            ) { Text("Speichern", fontSize = 17.sp) }
+            ) { Text(stringResource(R.string.save), fontSize = 17.sp) }
         },
         dismissButton = if (canCancel) {
-            { TextButton(onClick = onDone) { Text("Abbrechen", fontSize = 17.sp) } }
+            { TextButton(onClick = onDone) { Text(stringResource(R.string.cancel), fontSize = 17.sp) } }
         } else null,
     )
 }
@@ -401,6 +410,9 @@ fun SearchDialog(model: AppModel, onClose: () -> Unit, onPick: (Card) -> Unit) {
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
+    val nothingFound = stringResource(R.string.search_nothing)
+    val offline = stringResource(R.string.error_offline)
+    val loadFailed = stringResource(R.string.search_load_failed)
 
     fun search() {
         val q = query.trim()
@@ -413,16 +425,17 @@ fun SearchDialog(model: AppModel, onClose: () -> Unit, onPick: (Card) -> Unit) {
         scope.launch {
             try {
                 val valid = model.recognizer.ensureSets().ids
-                val de = Tcgdex.searchByName("de", q)
-                val en = Tcgdex.searchByName("en", q)
-                val merged = (de + en).distinctBy { it.id }
+                val found = coroutineScope {
+                    cardLanguages().map { lang -> async { Tcgdex.searchByName(lang, q) } }.awaitAll().flatten()
+                }
+                val merged = found.distinctBy { it.id }
                     .filter { it.id.substringBeforeLast('-') in valid }
                     .sortedByDescending { it.image != null }
                     .take(90)
                 results = merged
-                if (merged.isEmpty()) message = "Nichts gefunden. Stimmt der Name?"
+                if (merged.isEmpty()) message = nothingFound
             } catch (e: Exception) {
-                message = "Das hat nicht geklappt. Ist das Internet an?"
+                message = offline
             } finally {
                 busy = false
             }
@@ -431,12 +444,12 @@ fun SearchDialog(model: AppModel, onClose: () -> Unit, onPick: (Card) -> Unit) {
 
     FullScreenDialog(onClose) {
         Column(Modifier.fillMaxSize()) {
-            DialogHeader("Karte suchen", onClose)
+            DialogHeader(stringResource(R.string.search_title), onClose)
             Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text("Name der Karte") },
+                    label = { Text(stringResource(R.string.search_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, capitalization = KeyboardCapitalization.Words),
                     keyboardActions = KeyboardActions(onSearch = { search() }),
@@ -448,7 +461,7 @@ fun SearchDialog(model: AppModel, onClose: () -> Unit, onPick: (Card) -> Unit) {
             when {
                 busy -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 message != null -> Text(message!!, fontSize = 18.sp, modifier = Modifier.padding(24.dp))
-                results == null -> Text("Tippe den Namen ein, der oben auf der Karte steht.", fontSize = 18.sp, color = InkSoft, modifier = Modifier.padding(24.dp))
+                results == null -> Text(stringResource(R.string.search_hint), fontSize = 18.sp, color = InkSoft, modifier = Modifier.padding(24.dp))
             }
             results?.let { list ->
                 LazyVerticalGrid(
@@ -465,9 +478,9 @@ fun SearchDialog(model: AppModel, onClose: () -> Unit, onPick: (Card) -> Unit) {
                                 scope.launch {
                                     try {
                                         val card = model.fetchFull(b)
-                                        if (card != null) onPick(card) else message = "Diese Karte konnte ich nicht laden."
+                                        if (card != null) onPick(card) else message = loadFailed
                                     } catch (e: Exception) {
-                                        message = "Das hat nicht geklappt. Ist das Internet an?"
+                                        message = offline
                                     } finally {
                                         busy = false
                                     }
@@ -538,6 +551,6 @@ fun ConfirmDialog(title: String, text: String, confirm: String, onConfirm: () ->
                 Text(confirm, fontSize = 17.sp)
             }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Abbrechen", fontSize = 17.sp) } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), fontSize = 17.sp) } },
     )
 }

@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,7 +52,7 @@ private val GetColor = Color(0xFF30A46C)
 fun TradeScreen(model: AppModel) {
     var view by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
-        Segmented(listOf("Tausch-Check", "Vergleich"), view, Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { view = it }
+        Segmented(listOf(stringResource(R.string.trade_check), stringResource(R.string.compare)), view, Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { view = it }
         if (view == 0) TradeCheck(model) else CompareView(model)
     }
 }
@@ -85,16 +86,16 @@ private fun TradeCheck(model: AppModel) {
             Verdict(model, give, get)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TradeSide("Ich gebe", GiveColor, side == 0, give, model.tradeGive, Modifier.weight(1f)) { side = 0 }
-                TradeSide("Ich bekomme", GetColor, side == 1, get, model.tradeGet, Modifier.weight(1f)) { side = 1 }
+                TradeSide(stringResource(R.string.trade_give), GiveColor, side == 0, give, model.tradeGive, Modifier.weight(1f)) { side = 0 }
+                TradeSide(stringResource(R.string.trade_get), GetColor, side == 1, get, model.tradeGet, Modifier.weight(1f)) { side = 1 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { picking = true }) { Text("＋ Aus der Sammlung", fontSize = 16.sp) }
+                TextButton(onClick = { picking = true }) { Text(stringResource(R.string.trade_from_collection), fontSize = 16.sp) }
                 TextButton(onClick = {
                     model.tradeGive.clear()
                     model.tradeGet.clear()
                     engine.reset()
-                }) { Text("Neu anfangen", fontSize = 16.sp, color = InkSoft) }
+                }) { Text(stringResource(R.string.trade_reset), fontSize = 16.sp, color = InkSoft) }
             }
         }
     }
@@ -114,15 +115,15 @@ private fun Verdict(model: AppModel, give: Double, get: Double) {
     val tolerance = maxOf(0.5, 0.15 * maxOf(give, get))
     val unpriced = (model.tradeGive + model.tradeGet).any { it.value == null }
     val (text, color) = when {
-        empty -> "Tippe auf eine Seite und scanne die Karten dafür." to InkSoft
-        abs(diff) <= tolerance -> "👍 Fairer Tausch!" to GetColor
-        diff > 0 -> "🙂 Du bekommst CHF ${money(diff)} mehr" to GetColor
-        else -> "🤔 Du gibst CHF ${money(-diff)} mehr her" to GiveColor
+        empty -> stringResource(R.string.verdict_empty) to InkSoft
+        abs(diff) <= tolerance -> stringResource(R.string.verdict_fair) to GetColor
+        diff > 0 -> stringResource(R.string.verdict_get_more, money(diff)) to GetColor
+        else -> stringResource(R.string.verdict_give_more, money(-diff)) to GiveColor
     }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(text, fontSize = if (empty) 16.sp else 22.sp, fontWeight = FontWeight.Black, color = color, textAlign = TextAlign.Center)
         if (unpriced && !empty) {
-            Text("Achtung: Für eine Karte ist kein Preis bekannt.", fontSize = 13.sp, color = InkSoft)
+            Text(stringResource(R.string.verdict_unpriced), fontSize = 13.sp, color = InkSoft)
         }
     }
 }
@@ -155,7 +156,7 @@ private fun TradeSide(
             }
         }
         Text(
-            if (active) "● scannt hierhin" else "antippen zum Scannen",
+            stringResource(if (active) R.string.trade_side_active else R.string.trade_side_tap),
             fontSize = 12.sp, color = if (active) color else InkSoft, fontWeight = FontWeight.Bold,
         )
     }
@@ -167,10 +168,10 @@ private fun PickFromCollection(model: AppModel, onClose: () -> Unit, onPick: (Ca
     val owned = model.ownedBy(profile.id).sortedByDescending { it.card.value ?: -1.0 }
     FullScreenDialog(onClose) {
         Column(Modifier.fillMaxSize()) {
-            DialogHeader("Karte wählen", onClose)
+            DialogHeader(stringResource(R.string.pick_title), onClose)
             ProfileBar(model)
             if (owned.isEmpty()) {
-                Text("${profile.name} hat noch keine Karten in der Sammlung.", fontSize = 17.sp, color = InkSoft, modifier = Modifier.padding(24.dp))
+                Text(stringResource(R.string.pick_empty, profile.name), fontSize = 17.sp, color = InkSoft, modifier = Modifier.padding(24.dp))
             }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
@@ -202,7 +203,7 @@ private fun CompareView(model: AppModel) {
         Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text("👭", fontSize = 56.sp)
             Text(
-                "Zum Vergleichen braucht es zwei Sammlerinnen. Lege unter «Mehr» ein zweites Profil an.",
+                stringResource(R.string.compare_need_two),
                 fontSize = 17.sp, color = InkSoft, textAlign = TextAlign.Center,
             )
         }
@@ -227,8 +228,8 @@ private fun CompareView(model: AppModel) {
         if (profiles.size > 2) {
             item {
                 Column(Modifier.padding(horizontal = 16.dp)) {
-                    Picker("Wer?", profiles, a.id) { aId = it }
-                    Picker("Mit wem?", profiles.filter { it.id != a.id }, b.id) { bId = it }
+                    Picker(stringResource(R.string.compare_who), profiles, a.id) { aId = it }
+                    Picker(stringResource(R.string.compare_with), profiles.filter { it.id != a.id }, b.id) { bId = it }
                 }
             }
         }
@@ -238,11 +239,11 @@ private fun CompareView(model: AppModel) {
                 Score(model, b, ownB, Modifier.weight(1f))
             }
         }
-        item { CompareRow(model, "🎁 ${a.name} hat doppelt – fehlt ${b.name}", a.tint, aCanGive, "Keine passenden Doppelten.") }
-        item { CompareRow(model, "🎁 ${b.name} hat doppelt – fehlt ${a.name}", b.tint, bCanGive, "Keine passenden Doppelten.") }
-        item { CompareRow(model, "🤝 Habt ihr beide", Ink, both, "Noch keine gleichen Karten.") }
-        item { CompareRow(model, "Nur ${a.name} hat", a.tint, onlyA, "–") }
-        item { CompareRow(model, "Nur ${b.name} hat", b.tint, onlyB, "–") }
+        item { CompareRow(model, stringResource(R.string.compare_gives, a.name, b.name), a.tint, aCanGive, stringResource(R.string.compare_no_doubles)) }
+        item { CompareRow(model, stringResource(R.string.compare_gives, b.name, a.name), b.tint, bCanGive, stringResource(R.string.compare_no_doubles)) }
+        item { CompareRow(model, stringResource(R.string.compare_both), Ink, both, stringResource(R.string.compare_no_same)) }
+        item { CompareRow(model, stringResource(R.string.compare_only, a.name), a.tint, onlyA, "–") }
+        item { CompareRow(model, stringResource(R.string.compare_only, b.name), b.tint, onlyB, "–") }
     }
 }
 
@@ -266,7 +267,7 @@ private fun Score(model: AppModel, p: Profile, owned: List<Owned>, modifier: Mod
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("${p.avatar} ${p.name}", fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text("${owned.sumOf { it.qty }} Karten", fontSize = 15.sp, color = Color.White)
+        Text(cardsText(owned.sumOf { it.qty }), fontSize = 15.sp, color = Color.White)
         Text("CHF " + money(model.chf(model.valueEur(owned))), fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White)
     }
 }
