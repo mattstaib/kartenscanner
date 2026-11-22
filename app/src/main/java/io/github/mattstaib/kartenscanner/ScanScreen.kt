@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package io.github.mattstaib.kartenscanner
 
 import android.Manifest
@@ -20,19 +22,33 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,7 +70,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -82,21 +97,24 @@ fun WithCamera(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
     LaunchedEffect(Unit) { if (!granted) launcher.launch(Manifest.permission.CAMERA) }
     Box(modifier.background(Night), contentAlignment = Alignment.Center) {
-        if (granted) content() else Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
+        if (granted) content() else Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(Space.xl)) {
             Text("📷", fontSize = 48.sp)
             Text(
                 stringResource(R.string.camera_needed),
-                color = Color.White, fontSize = 19.sp, textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyLarge, color = Color.White, textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(12.dp))
-            BigButton(stringResource(R.string.camera_allow), onClick = { launcher.launch(Manifest.permission.CAMERA) })
+            Spacer(Modifier.height(Space.l))
+            PrimaryButton(stringResource(R.string.camera_allow), onClick = { launcher.launch(Manifest.permission.CAMERA) })
         }
     }
 }
 
+/** Height of the bar over the camera picture: status on the left, camera tools on the right. */
+private val CAMERA_BAR = 60.dp
+
 /**
- * Camera with a card-shaped frame in [tint]. The status line (and the search button, when
- * [onSearch] is given) sit in one row above the frame, so the frame can use all the rest.
+ * Camera with a card-shaped frame in [tint]. The status line and the camera tools (torch, and
+ * search when [onSearch] is given) sit in one bar above the frame, so the frame can use all the rest.
  */
 @Composable
 fun ScannerView(
@@ -110,8 +128,8 @@ fun ScannerView(
     WithCamera(modifier.clipToBounds()) {
         CameraScanner(engine, Modifier.fillMaxSize())
         Canvas(Modifier.fillMaxSize()) {
-            val top = 58.dp.toPx()
-            val bottom = 12.dp.toPx()
+            val top = CAMERA_BAR.toPx()
+            val bottom = Space.m.toPx()
             val maxHeight = size.height - top - bottom
             var w = size.width * frameWidth
             var h = w * 88f / 63f
@@ -124,47 +142,83 @@ fun ScannerView(
             drawRoundRect(Color.Black.copy(alpha = 0.35f), topLeft, Size(w, h), radius, style = Stroke(9.dp.toPx()))
             drawRoundRect(tint, topLeft, Size(w, h), radius, style = Stroke(5.dp.toPx()))
         }
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            Row(
-                Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Text(
-                        stringResource(engine.status.label),
-                        color = Color.White,
-                        fontSize = 15.sp,
-                        lineHeight = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        modifier = Modifier
-                            .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
-                    )
+        // The camera box centres its children; this bar belongs at the top.
+        Row(
+            Modifier.fillMaxSize().wrapContentHeight(Alignment.Top).height(CAMERA_BAR).padding(horizontal = Space.s),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+        ) {
+            Text(
+                stringResource(engine.status.label),
+                style = MaterialTheme.typography.titleSmall,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .background(CameraScrim, RoundedCornerShape(Space.l))
+                    .padding(horizontal = Space.m, vertical = 6.dp),
+            )
+            if (engine.hasTorch) {
+                CameraButton(
+                    onClick = { engine.torch = !engine.torch },
+                    active = engine.torch,
+                ) { Icon(AppIcons.Torch, stringResource(R.string.torch)) }
+            }
+            if (onSearch != null) {
+                CameraButton(onClick = onSearch) {
+                    Row(Modifier.padding(horizontal = Space.m), verticalAlignment = Alignment.CenterVertically) {
+                        IconLabel(Icons.Filled.Search, stringResource(R.string.search_button))
+                    }
                 }
-                if (onSearch != null) {
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(R.string.search_button),
-                        color = Color.White,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(Color.Black.copy(alpha = 0.55f))
-                            .clickable(onClick = onSearch)
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
+            }
+        }
+        // What has been collected so far, while the card is not recognized yet.
+        val name = engine.nameRead
+        val number = engine.numberRead
+        if (engine.guiding && (name != null || number != null)) {
+            Box(Modifier.fillMaxSize().padding(bottom = Space.l), contentAlignment = Alignment.BottomCenter) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                    CollectedChip(name, stringResource(R.string.collected_name))
+                    CollectedChip(number, stringResource(R.string.collected_number))
                 }
             }
         }
     }
 }
 
+/** A round tool button on the camera picture: dark so it reads on any background, gold when on. */
+@Composable
+private fun CameraButton(onClick: () -> Unit, active: Boolean = false, content: @Composable () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = if (active) Gold else CameraScrim,
+        contentColor = if (active) Ink else Color.White,
+        modifier = Modifier.heightIn(min = 44.dp).widthIn(min = 44.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) { content() }
+    }
+}
+
+/** "✓ Pikachu" once read, "? Name" while missing. */
+@Composable
+private fun CollectedChip(value: String?, missing: String) {
+    Text(
+        if (value != null) "✓ $value" else "? $missing",
+        style = MaterialTheme.typography.titleSmall,
+        color = if (value != null) Ink else Color.White,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .widthIn(max = 180.dp)
+            .background(if (value != null) Gold else CameraScrim, CircleShape)
+            .padding(horizontal = Space.m, vertical = 6.dp),
+    )
+}
+
 /** Height of the result panel under the camera, the same with and without a scanned card. */
-private val PANEL_HEIGHT = 212.dp
+private val PANEL_HEIGHT = 220.dp
 
 @Composable
 fun ScanScreen(model: AppModel) {
@@ -187,7 +241,7 @@ fun ScanScreen(model: AppModel) {
         val target = model.activeProfile ?: return
         val item = model.pushStack(target.id, card)
         if (others.isNotEmpty()) alternatives[item.uid] = others
-        val treasure = card.value?.let { model.chf(it) >= TREASURE_CHF } == true
+        val treasure = model.isTreasure(card)
         vibrate(context, treasure)
         if (treasure) sparkle++
     }
@@ -206,9 +260,9 @@ fun ScanScreen(model: AppModel) {
             Sparkles(sparkle, Modifier.fillMaxSize())
         }
 
-        Surface(color = Color.White, shadowElevation = 12.dp) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, shadowElevation = 12.dp) {
             // Fixed height: the camera above must not jump when the first card appears.
-            Column(Modifier.fillMaxWidth().height(PANEL_HEIGHT).padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Column(Modifier.fillMaxWidth().height(PANEL_HEIGHT).padding(horizontal = Space.m, vertical = Space.m)) {
                 val latest = stack.firstOrNull()
                 if (latest == null) {
                     Column(
@@ -216,41 +270,44 @@ fun ScanScreen(model: AppModel) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(stringResource(R.string.scan_for, profile.name), fontSize = 21.sp, fontWeight = FontWeight.Black, color = profile.tint)
+                        Text(stringResource(R.string.scan_for, profile.name), style = MaterialTheme.typography.titleLarge, color = profile.tint)
                         Text(
                             stringResource(R.string.scan_hint),
-                            fontSize = 16.sp, color = InkSoft, textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 } else {
                     LatestCard(
                         model, profile, latest,
                         onGlitter = { model.replaceInStack(profile.id, latest.uid, latest.card.copy(foil = !latest.card.foil)) },
-                        onWrong = { fixing = latest },
+                        onOpen = { fixing = latest },
+                        // No engine.reset(): the card is usually still in view and would come straight back.
+                        onRemove = { model.removeFromStack(profile.id, latest.uid) },
                     )
                     Spacer(Modifier.weight(1f))
+                    // The pile so far and the one main action: finish the round.
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        LazyRow(Modifier.weight(1f).height(54.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        LazyRow(Modifier.weight(1f).height(56.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(stack.drop(1), key = { it.uid }) { item ->
                                 CardImage(
-                                    item.card.thumbUrl, item.card.name, corner = 4.dp,
-                                    modifier = Modifier.height(54.dp).clickable { fixing = item },
+                                    item.card.thumbUrl, item.card.name, shape = MaterialTheme.shapes.extraSmall,
+                                    modifier = Modifier.height(56.dp).clickable { fixing = item },
                                 )
                             }
                         }
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(Space.m))
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
                                 cardsText(stack.size),
-                                fontSize = 14.sp, color = InkSoft, fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            Text(
-                                "CHF " + money(model.chf(stack.sumOf { it.card.value ?: 0.0 })),
-                                fontSize = 20.sp, fontWeight = FontWeight.Black, color = Ink,
-                            )
+                            Text(model.label(model.total(stack.map { it.card })), style = MaterialTheme.typography.titleLarge)
                         }
-                        Spacer(Modifier.width(10.dp))
-                        BigButton(stringResource(R.string.done), color = profile.tint, onClick = { reviewing = true })
+                        Spacer(Modifier.width(Space.m))
+                        PrimaryButton(stringResource(R.string.done), color = profile.tint, onClick = { reviewing = true })
                     }
                 }
             }
@@ -260,24 +317,24 @@ fun ScanScreen(model: AppModel) {
     unsure?.let { result ->
         AlertDialog(
             onDismissRequest = { unsure = null },
-            title = { Text(stringResource(R.string.unsure_title), fontWeight = FontWeight.Black) },
+            title = { Text(stringResource(R.string.unsure_title)) },
             text = {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     CardImage(result.card.largeUrl, result.card.name, Modifier.width(170.dp))
-                    Spacer(Modifier.height(8.dp))
-                    Text(result.card.name, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Text("${result.card.setName} · ${result.card.numberLabel}", color = InkSoft)
+                    Spacer(Modifier.height(Space.s))
+                    Text(result.card.name, style = MaterialTheme.typography.titleLarge)
+                    Text("${result.card.setName} · ${result.card.numberLabel}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             confirmButton = {
-                Button(onClick = { accept(result.card, result.alternatives); unsure = null }) { Text(stringResource(R.string.yes), fontSize = 18.sp) }
+                TextButton(onClick = { accept(result.card, result.alternatives); unsure = null }) { Text(stringResource(R.string.yes)) }
             },
-            dismissButton = { OutlinedButton(onClick = { unsure = null }) { Text(stringResource(R.string.no), fontSize = 18.sp) } },
+            dismissButton = { TextButton(onClick = { unsure = null }) { Text(stringResource(R.string.no)) } },
         )
     }
 
     fixing?.let { item ->
-        FixDialog(
+        FixSheet(
             model = model,
             item = item,
             others = alternatives[item.uid] ?: emptyList(),
@@ -286,6 +343,7 @@ fun ScanScreen(model: AppModel) {
                 model.replaceInStack(profile.id, item.uid, card)
                 fixing = null
             },
+            onGlitter = { model.replaceInStack(profile.id, item.uid, item.card.copy(foil = !item.card.foil)) },
             onSearch = { searching = item; fixing = null },
             onRemove = {
                 model.removeFromStack(profile.id, item.uid)
@@ -313,89 +371,120 @@ fun ScanScreen(model: AppModel) {
     }
 }
 
+/** The card just scanned. Tapping it opens the sheet to correct it; the bin takes it off the pile. */
 @Composable
-private fun LatestCard(model: AppModel, profile: Profile, item: StackItem, onGlitter: () -> Unit, onWrong: () -> Unit) {
+private fun LatestCard(
+    model: AppModel,
+    profile: Profile,
+    item: StackItem,
+    onGlitter: () -> Unit,
+    onOpen: () -> Unit,
+    onRemove: () -> Unit,
+) {
     val card = item.card
     val owned = model.ownedQty(profile.id, card.id)
-    val treasure = card.value?.let { model.chf(it) >= TREASURE_CHF } == true
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        CardImage(card.thumbUrl, card.name, Modifier.height(116.dp))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(card.name, fontSize = 22.sp, fontWeight = FontWeight.Black, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${card.setName} · ${card.numberLabel}", fontSize = 14.sp, color = InkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(2.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
+    val treasure = model.isTreasure(card)
+    val price = model.price(card)
+    Row(verticalAlignment = Alignment.Top) {
+        Row(Modifier.weight(1f).clip(MaterialTheme.shapes.medium).clickable(onClick = onOpen)) {
+            CardImage(card.thumbUrl, card.name, Modifier.height(112.dp))
+            Spacer(Modifier.width(Space.m))
+            Column(Modifier.weight(1f)) {
+                Text(card.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    model.chfLabel(card.value),
-                    fontSize = if (card.value == null) 20.sp else 30.sp,
-                    fontWeight = FontWeight.Black,
-                    color = if (treasure) Color(0xFFC77800) else Ink,
+                    "${card.setName} · ${card.numberLabel}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(model.eurLabel(card.value), fontSize = 14.sp, color = InkSoft, modifier = Modifier.padding(bottom = 5.dp))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                // Short labels: this row shares the width with the glitter switch.
-                if (card.canGlitter) GlitterToggle(card.foil, onToggle = onGlitter)
-                if (treasure) Pill("🏆", Gold, textColor = Ink)
-                if (owned > 0) Pill(stringResource(R.string.owned_count, owned), profile.tint)
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        model.label(price),
+                        style = if (price == null) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+                        color = if (treasure) GoldText else MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.width(Space.s))
+                    Text(
+                        model.sourceLabel(price),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 5.dp),
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // Short labels: this row shares the width with the glitter switch.
+                    if (model.canGlitter(card)) GlitterToggle(card.foil, onToggle = onGlitter)
+                    if (treasure) Pill("🏆", Gold, textColor = Ink)
+                    if (owned > 0) Pill(stringResource(R.string.owned_count, owned), profile.tint)
+                }
             }
         }
-        TextButton(onClick = onWrong) { Text(stringResource(R.string.wrong), fontSize = 16.sp, color = InkSoft) }
+        // The card's own actions, always on the right edge.
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            IconButton(onClick = onRemove) {
+                Icon(Icons.Filled.Delete, stringResource(R.string.remove_card), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            TextButton(onClick = onOpen, contentPadding = PaddingValues(horizontal = Space.s)) {
+                Text(stringResource(R.string.wrong), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 
+/** Correct a scanned card: glitter, one of the look-alikes, search by name, or take it off the pile. */
 @Composable
-private fun FixDialog(
+private fun FixSheet(
     model: AppModel,
     item: StackItem,
     others: List<Card>,
     onClose: () -> Unit,
     onReplace: (Card) -> Unit,
+    onGlitter: () -> Unit,
     onSearch: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(item.card.name, fontWeight = FontWeight.Black) },
-        text = {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CardImage(item.card.thumbUrl, item.card.name, Modifier.width(90.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text("${item.card.setName} · ${item.card.numberLabel}", color = InkSoft)
-                        Text(model.chfLabel(item.card.value), fontSize = 22.sp, fontWeight = FontWeight.Black)
-                        if (item.card.canGlitter) {
-                            Spacer(Modifier.height(4.dp))
-                            GlitterToggle(item.card.foil) { onReplace(item.card.copy(foil = !item.card.foil)) }
-                        }
-                    }
+    ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.padding(horizontal = Gutter).padding(bottom = Space.xl)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CardImage(item.card.thumbUrl, item.card.name, Modifier.width(90.dp))
+                Spacer(Modifier.width(Space.m))
+                Column {
+                    Text(item.card.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text("${item.card.setName} · ${item.card.numberLabel}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(model.priceLabel(item.card), style = MaterialTheme.typography.headlineSmall)
+                    if (model.canGlitter(item.card)) GlitterToggle(item.card.foil, onToggle = onGlitter)
                 }
-                if (others.isNotEmpty()) {
-                    Spacer(Modifier.height(14.dp))
-                    Text(stringResource(R.string.fix_others), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Spacer(Modifier.height(6.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(others, key = { it.id + it.lang }) { c ->
-                            Column(
-                                Modifier.width(84.dp).clip(RoundedCornerShape(8.dp)).clickable { onReplace(c) },
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                CardImage(c.thumbUrl, c.name)
-                                Text(c.name, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-                OutlinedButton(onClick = onSearch, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fix_search), fontSize = 16.sp) }
-                OutlinedButton(onClick = onRemove, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fix_remove), fontSize = 16.sp, color = Danger) }
             }
-        },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.back), fontSize = 17.sp) } },
-    )
+            if (others.isNotEmpty()) {
+                Spacer(Modifier.height(Space.l))
+                Text(stringResource(R.string.fix_others), style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(Space.s))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                    items(others, key = { it.id + it.lang }) { c ->
+                        Column(
+                            Modifier.width(84.dp).clip(MaterialTheme.shapes.small).clickable { onReplace(c) },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            CardImage(c.thumbUrl, c.name)
+                            Text(c.name, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(Space.xl))
+            OutlinedButton(onClick = onSearch, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                IconLabel(Icons.Filled.Search, stringResource(R.string.fix_search))
+            }
+            Spacer(Modifier.height(Space.s))
+            TextButton(
+                onClick = onRemove,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) {
+                IconLabel(Icons.Filled.Delete, stringResource(R.string.fix_remove))
+            }
+        }
+    }
 }
 
 /** End of a scan round: decide which cards go into the collection. */
@@ -409,45 +498,42 @@ private fun ReviewDialog(model: AppModel, profile: Profile, onClose: () -> Unit)
         }
     }
     val chosen = stack.filter { checked[it.uid] == true }
-    FullScreenDialog(onClose) {
-        Column(Modifier.fillMaxSize()) {
-            DialogHeader(stringResource(R.string.review_title, profile.name), onClose)
-            Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.Bottom) {
-                Text(
-                    "CHF " + money(model.chf(stack.sumOf { it.card.value ?: 0.0 })),
-                    fontSize = 34.sp, fontWeight = FontWeight.Black, color = profile.tint,
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    pluralStringResource(R.plurals.review_for_cards, stack.size, stack.size),
-                    fontSize = 17.sp, color = InkSoft, modifier = Modifier.padding(bottom = 6.dp),
-                )
-            }
+    FullScreenDialog(stringResource(R.string.review_title, profile.name), onClose) {
+        Row(Modifier.padding(horizontal = Gutter), verticalAlignment = Alignment.Bottom) {
             Text(
-                stringResource(R.string.review_question),
-                fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 20.dp, top = 10.dp, bottom = 4.dp),
+                model.label(model.total(stack.map { it.card })),
+                style = MaterialTheme.typography.displaySmall, color = profile.tint,
             )
-            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
-                items(stack, key = { it.uid }) { item ->
-                    val on = checked[item.uid] == true
-                    val owned = model.ownedQty(profile.id, item.card.id)
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color.White)
-                            .clickable { checked[item.uid] = !on }
-                            .padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        CardImage(item.card.thumbUrl, item.card.name, Modifier.height(76.dp), corner = 5.dp)
-                        Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.s))
+            Text(
+                pluralStringResource(R.plurals.review_for_cards, stack.size, stack.size),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+        }
+        Text(
+            stringResource(R.string.review_question),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = Gutter, end = Gutter, top = Space.m, bottom = Space.xs),
+        )
+        LazyColumn(
+            Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = Space.m, vertical = Space.xs),
+            verticalArrangement = Arrangement.spacedBy(Space.s),
+        ) {
+            items(stack, key = { it.uid }) { item ->
+                val on = checked[item.uid] == true
+                val owned = model.ownedQty(profile.id, item.card.id)
+                Panel(shape = MaterialTheme.shapes.medium, onClick = { checked[item.uid] = !on }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CardImage(item.card.thumbUrl, item.card.name, Modifier.height(76.dp), shape = MaterialTheme.shapes.extraSmall)
+                        Spacer(Modifier.width(Space.m))
                         Column(Modifier.weight(1f)) {
-                            Text(item.card.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(item.card.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                model.chfLabel(item.card.value) + if (item.card.foil) stringResource(R.string.glitter_suffix) else "",
-                                fontSize = 17.sp, color = Ink,
+                                model.priceLabel(item.card) + if (item.card.foil) stringResource(R.string.glitter_suffix) else "",
+                                style = MaterialTheme.typography.bodyLarge,
                             )
                             if (owned > 0) Pill(stringResource(R.string.owned_already, owned), profile.tint.copy(alpha = 0.85f))
                         }
@@ -455,8 +541,11 @@ private fun ReviewDialog(model: AppModel, profile: Profile, onClose: () -> Unit)
                     }
                 }
             }
-            Column(Modifier.fillMaxWidth().background(Color.White).padding(14.dp)) {
-                BigButton(
+        }
+        // Bottom action bar: the main action, and below it the way out without saving.
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, shadowElevation = 8.dp) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = Space.m)) {
+                PrimaryButton(
                     if (chosen.isEmpty()) {
                         stringResource(R.string.review_none)
                     } else {
@@ -471,11 +560,11 @@ private fun ReviewDialog(model: AppModel, profile: Profile, onClose: () -> Unit)
                         onClose()
                     },
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(Space.xs))
                 TextButton(
                     onClick = { model.clearStack(profile.id); onClose() },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(R.string.review_discard), fontSize = 17.sp, color = InkSoft) }
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                ) { Text(stringResource(R.string.review_discard), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
     }

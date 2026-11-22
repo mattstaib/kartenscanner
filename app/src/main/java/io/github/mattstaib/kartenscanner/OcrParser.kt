@@ -14,8 +14,57 @@ data class NumberHit(
     val directIds: List<String> = emptyList(),
 )
 
+/** One line of OCR text and how tall it was printed, in image pixels. */
+data class OcrLine(val text: String, val height: Int)
+
 /** Pure text logic for turning OCR output into card lookups. No Android dependencies. */
 object OcrParser {
+    /** Words in the big print at the top of a card that are not part of the name. */
+    private val NOT_NAME_WORDS = setOf(
+        "kp", "hp", "pv", "ps", "basis", "basic", "base", "básico", "basico", "phase", "stage", "niveau",
+        "fase", "livello", "pokémon", "pokemon", "trainer", "dresseur", "allenatore", "entrenador",
+        "item", "objet", "oggetto", "objeto", "energie", "energy", "énergie", "energia", "energía",
+        "unterstützer", "supporter", "supporto", "partisan", "partidario", "stadion", "stadium", "stade", "stadio", "estadio",
+    )
+
+    /** Print found only in the top strip of a card, next to the name: hit points, stage, card kind. */
+    private val TOP_MARKER = Regex(
+        """(?<![\p{L}])(?:(?:KP|HP|PV|PS)\s?\d{2,3}|\d{2,3}\s?(?:KP|HP|PV|PS)|Basis|Basic|Base|Básico|Phase\s?[12]|Stage\s?[12]|""" +
+            """Niveau\s?[12]|Fase\s?[12]|Livello\s?[12]|Trainer|Dresseur|Allenatore|Entrenador|Item|Objet|Oggetto|Objeto|""" +
+            """Unterstützer|Supporter|Supporto|Partisan|Partidario|Stadion|Stadium|Stade|Stadio|Estadio)(?![\p{L}])""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** Print from the lower part of a card; a line with it is never the name. */
+    private val BOTTOM_WORDS = Regex(
+        """Illus|Schwäche|Resistenz|Rückzug|Weakness|Resistance|Retreat|Faiblesse|Résistance|Retraite|""" +
+            """Debolezza|Resistenza|Ritirata|Debilidad|Resistencia|Retirada|Nintendo|Pokémon-ex|Regel""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /**
+     * The card name, guessed as the tallest line of mostly letters: the name is the biggest
+     * print on a card. Hit points and labels like "Basis" are dropped. Only answers when the
+     * top strip of a card is in view (hit points, stage or card kind), so an attack name read
+     * up close at the bottom is never taken for the name. Null when no line fits.
+     */
+    fun nameGuess(lines: List<OcrLine>): String? {
+        if (lines.none { TOP_MARKER.containsMatchIn(it.text) }) return null
+        return tallestName(lines.filterNot { BOTTOM_WORDS.containsMatchIn(it.text) })
+    }
+
+    private fun tallestName(lines: List<OcrLine>): String? = lines
+        .mapNotNull { line ->
+            val words = line.text.split(Regex("""\s+""")).filter { w ->
+                w.isNotBlank() && w.any { it.isLetter() } && w.lowercase().trim('.', ':') !in NOT_NAME_WORDS
+            }
+            val name = words.joinToString(" ")
+            val letters = name.count { it.isLetter() }
+            if (words.size in 1..4 && letters >= 3 && letters >= name.length * 0.7) name to line.height else null
+        }
+        .maxByOrNull { it.second }
+        ?.first
+
     private val SLASH =
         Regex("""(?<![0-9])([0-9OoIl]{1,3})\s?/\s?([0-9OoIl]{1,3})(?![0-9])""")
     private val GALLERY = Regex("""\b((?:TG|GG)\d{2})\s?/\s?(?:TG|GG)\d{2}\b""")

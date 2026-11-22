@@ -11,6 +11,23 @@ data class Profile(
     val avatar: String,
 )
 
+/** Currencies prices can be shown in. */
+enum class Currency(val symbol: String) {
+    CHF("CHF"), EUR("€"), USD("$");
+
+    fun format(amount: Double): String = "$symbol ${money(amount)}"
+}
+
+/** Marketplaces the card database has prices from, each in its own currency. */
+enum class PriceSource(val id: String, val title: String, val currency: Currency) {
+    Cardmarket("cardmarket", "Cardmarket", Currency.EUR),
+    Tcgplayer("tcgplayer", "TCGplayer", Currency.USD);
+
+    companion object {
+        fun of(id: String?): PriceSource? = entries.firstOrNull { it.id == id }
+    }
+}
+
 /** One printed card, as returned by the card database (TCGdex). */
 @Serializable
 data class Card(
@@ -34,13 +51,28 @@ data class Card(
     val priceEur: Double? = null,
     /** Cardmarket price of the glittering (reverse holo) print, when the market lists one. */
     val priceFoilEur: Double? = null,
+    /** TCGplayer market price in USD, null when the market has no price. */
+    val priceUsd: Double? = null,
+    /** TCGplayer price of the reverse holo print, when the market lists one. */
+    val priceFoilUsd: Double? = null,
+    /** False for cards saved before TCGplayer prices were read: their USD prices are unknown, not missing. */
+    val usdKnown: Boolean = false,
     /** True when this copy is the glittering print; chosen by the user, the camera cannot tell. */
     val foil: Boolean = false,
     val priceAt: Long = 0,
 ) {
-    /** What this copy is worth: the glitter price for a glitter copy, else the normal price. */
-    val value: Double? get() = if (foil) priceFoilEur ?: priceEur else priceEur
-    val canGlitter: Boolean get() = priceFoilEur != null
+    /** What this copy is worth at [source], in the source's own currency: the glitter price for a glitter copy. */
+    fun price(source: PriceSource): Double? = when (source) {
+        PriceSource.Cardmarket -> if (foil) priceFoilEur ?: priceEur else priceEur
+        PriceSource.Tcgplayer -> if (foil) priceFoilUsd ?: priceUsd else priceUsd
+    }
+
+    /** True when [source] lists a separate glitter price, so the choice matters. */
+    fun canGlitter(source: PriceSource): Boolean = when (source) {
+        PriceSource.Cardmarket -> priceFoilEur != null
+        PriceSource.Tcgplayer -> priceFoilUsd != null
+    }
+
     /** Identity inside a collection: the normal and the glitter print are kept apart. */
     val key: String get() = if (foil) "$id*" else id
 
@@ -63,8 +95,14 @@ data class AppData(
     val profiles: List<Profile> = emptyList(),
     val owned: List<Owned> = emptyList(),
     val activeProfileId: String? = null,
+    /** Exchange rates: 1 EUR in CHF and in USD. */
     val eurChf: Double = 0.93,
+    val eurUsd: Double = 1.10,
+    /** When the exchange rates were last fetched. */
     val eurChfAt: Long = 0,
+    /** Chosen price source ([PriceSource.id]) and currency; null = chosen by the phone's region. */
+    val source: String? = null,
+    val currency: String? = null,
 )
 
 /** A card that was scanned but not (yet) saved to a collection. */

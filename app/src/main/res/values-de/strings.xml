@@ -11,7 +11,6 @@
 
     <string name="save">Speichern</string>
     <string name="cancel">Abbrechen</string>
-    <string name="back">Zurück</string>
     <string name="delete">Löschen</string>
     <string name="yes">Ja ✔</string>
     <string name="no">Nein</string>
@@ -19,6 +18,11 @@
     <string name="no_price">kein Preis</string>
     <string name="loading">Lädt …</string>
     <string name="retry">Nochmal versuchen</string>
+    <string name="close">Schliessen</string>
+    <string name="favorite">Lieblingskarte</string>
+    <string name="qty_less">Eine weniger</string>
+    <string name="qty_more">Eine mehr</string>
+    <string name="trade_remove">Karte herausnehmen</string>
     <plurals name="cards_count">
         <item quantity="one">%d Karte</item>
         <item quantity="other">%d Karten</item>
@@ -29,10 +33,16 @@
     </plurals>
 
     <string name="status_idle">Halte eine Karte in den Rahmen</string>
-    <string name="status_closer">Näher ran – die kleine Nummer unten muss scharf sein</string>
+    <string name="status_closer">Geh mit der Kamera nah an den Namen 🔍</string>
     <string name="status_reading">Ich schaue nach …</string>
     <string name="status_not_found">Diese Karte kenne ich nicht – versuch es nochmal</string>
     <string name="status_offline">Kein Internet – Scannen braucht Internet</string>
+    <string name="status_need_number">Jetzt nah an die Nummer unten 🔍</string>
+    <string name="status_need_name">Jetzt nah an den Namen oben 🔍</string>
+    <string name="collected_name">Name</string>
+    <string name="collected_number">Nummer</string>
+    <string name="torch">Taschenlampe</string>
+    <string name="remove_card">Diese Karte aus dem Stapel nehmen</string>
 
     <string name="camera_needed">Zum Scannen braucht die App die Kamera.</string>
     <string name="camera_allow">Kamera erlauben</string>
@@ -44,11 +54,11 @@
     <string name="profile_color">Deine Farbe</string>
 
     <string name="glitter_off">✨ Glitzert?</string>
-    <string name="glitter_on">✨ Glitzert ✔</string>
+    <string name="glitter_on">✨ Glitzert</string>
     <string name="glitter_suffix">"  ✨ Glitzer"</string>
     <string name="glitter_hint">Glitzert die ganze Karte, nicht nur das Bild? Dann ist sie oft mehr wert.</string>
 
-    <string name="search_button">🔎 Suchen</string>
+    <string name="search_button">Suchen</string>
     <string name="search_title">Karte suchen</string>
     <string name="search_label">Name der Karte</string>
     <string name="search_hint">Tippe den Namen ein, der oben auf der Karte steht.</string>
@@ -63,8 +73,8 @@
     <string name="owned_already">Hast du schon %d×</string>
     <string name="wrong">Falsch?</string>
     <string name="fix_others">Oder ist es eine von diesen?</string>
-    <string name="fix_search">🔎 Richtige Karte suchen</string>
-    <string name="fix_remove">🗑 Aus dem Stapel nehmen</string>
+    <string name="fix_search">Richtige Karte suchen</string>
+    <string name="fix_remove">Aus dem Stapel nehmen</string>
     <string name="review_title">Stapel von %1$s</string>
     <plurals name="review_for_cards">
         <item quantity="one">für %d Karte</item>
@@ -88,8 +98,8 @@
     <string name="sort_value">Wertvollste</string>
     <string name="sort_name">A–Z</string>
     <string name="no_favorites">Noch keine Lieblingskarten. Tippe auf eine Karte und dann auf das Herz.</string>
-    <string name="price_from">%1$s · Cardmarket-Preis vom %2$s</string>
-    <string name="qty_total">%1$d Stück = CHF %2$s</string>
+    <string name="price_from">%1$s · %2$s-Preis vom %3$s</string>
+    <string name="qty_total">%1$d Stück = %2$s</string>
     <string name="no_market_price">Für diese Karte ist kein Marktpreis bekannt.</string>
     <string name="fact_set">Set</string>
     <string name="fact_number">Nummer</string>
@@ -100,7 +110,7 @@
     <string name="fact_stage">Stufe</string>
     <string name="fact_illustrator">Gemalt von</string>
     <string name="quantity">Anzahl</string>
-    <string name="remove_from_collection">🗑 Aus der Sammlung entfernen</string>
+    <string name="remove_from_collection">Aus der Sammlung entfernen</string>
     <string name="remove_title">Karte entfernen?</string>
     <string name="remove_text">«%1$s» wird aus der Sammlung von %2$s gelöscht.</string>
     <string name="remove">Entfernen</string>
@@ -112,12 +122,12 @@
     <string name="compare">Vergleich</string>
     <string name="trade_give">Ich gebe</string>
     <string name="trade_get">Ich bekomme</string>
-    <string name="trade_from_collection">＋ Aus der Sammlung</string>
+    <string name="trade_from_collection">Aus der Sammlung</string>
     <string name="trade_reset">Neu anfangen</string>
     <string name="verdict_empty">Tippe auf eine Seite und scanne die Karten dafür.</string>
     <string name="verdict_fair">👍 Fairer Tausch!</string>
-    <string name="verdict_get_more">🙂 Du bekommst CHF %1$s mehr</string>
-    <string name="verdict_give_more">🤔 Du gibst CHF %1$s mehr her</string>
+    <string name="verdict_get_more">🙂 Du bekommst %1$s mehr</string>
+    <string name="verdict_give_more">🤔 Du gibst %1$s mehr her</string>
     <string name="verdict_unpriced">Achtung: Für eine Karte ist kein Preis bekannt.</string>
     <string name="trade_side_active">● scannt hierhin</string>
     <string name="trade_side_tap">antippen zum Scannen</string>
@@ -133,16 +143,14 @@
     <string name="compare_only">Nur %1$s hat</string>
 
     <string name="more_title">Mehr</string>
-    <string name="edit">Ändern</string>
-    <string name="add_person">＋ Neue Person</string>
+    <string name="add_person">Neue Person</string>
     <plurals name="profile_summary">
-        <item quantity="one">%1$d Karte · CHF %2$s</item>
-        <item quantity="other">%1$d Karten · CHF %2$s</item>
+        <item quantity="one">%1$d Karte · %2$s</item>
+        <item quantity="other">%1$d Karten · %2$s</item>
     </plurals>
     <string name="section_prices">Preise</string>
-    <string name="prices_info">Die Preise kommen vom Marktplatz Cardmarket (Europa) und gelten für gut erhaltene Karten. Es sind Richtwerte – glitzernde Sonderversionen können mehr wert sein.</string>
-    <string name="exchange_rate">Wechselkurs: 1 € = CHF %1$s</string>
-    <string name="exchange_rate_date">"Wechselkurs: 1 € = CHF %1$s (Stand %2$s)"</string>
+    <string name="exchange_rate">Wechselkurs: %1$s</string>
+    <string name="exchange_rate_date">Wechselkurs: %1$s (Stand %2$s)</string>
     <string name="refresh_prices">Alle Preise auffrischen</string>
     <string name="refresh_progress">%1$d von %2$d Karten …</string>
     <string name="prices_current">Alle Preise sind aktuell ✔</string>
@@ -169,4 +177,14 @@
     <string name="replace">Ersetzen</string>
     <string name="import_done">Sicherung eingespielt ✔</string>
     <string name="import_invalid">Das ist keine gültige Sicherung.</string>
+
+    <!-- Settings -->
+    <string name="prices_info_cardmarket">Die Preise kommen vom Marktplatz Cardmarket (Europa) und gelten für gut erhaltene Karten. Es sind Richtwerte – glitzernde Sonderversionen können mehr wert sein.</string>
+    <string name="prices_info_tcgplayer">Die Preise kommen vom Marktplatz TCGplayer (USA) und gelten für gut erhaltene englische Karten. Es sind Richtwerte – glitzernde Sonderversionen können mehr wert sein.</string>
+    <string name="section_settings">Einstellungen</string>
+    <string name="setting_language">Sprache</string>
+    <string name="language_system">Wie das Handy</string>
+    <string name="setting_currency">Währung</string>
+    <string name="setting_source">Preise von</string>
+    <string name="source_hint_tcgplayer">TCGplayer ist ein Marktplatz in den USA. Seine Preise gelten für englische Karten.</string>
 </resources>

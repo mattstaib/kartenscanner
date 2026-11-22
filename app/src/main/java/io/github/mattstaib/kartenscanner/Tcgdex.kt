@@ -80,11 +80,33 @@ object Tcgdex {
         return null
     }
 
+    /** TCGplayer lists each print as a variant; this is the order to look for the normal one. */
+    private val TCGPLAYER_NORMAL = listOf("normal", "holofoil", "1stEditionNormal", "1stEditionHolofoil", "unlimitedHolofoil")
+
+    private fun usd(variant: JsonObject?): Double? {
+        variant ?: return null
+        for (k in listOf("marketPrice", "midPrice")) {
+            val v = (variant[k] as? JsonPrimitive)?.doubleOrNull
+            if (v != null && v > 0.0) return v
+        }
+        return null
+    }
+
+    /** TCGplayer prices in USD: (normal, reverse holo). */
+    private fun tcgplayer(o: JsonObject): Pair<Double?, Double?> {
+        val tp = o.obj("pricing")?.obj("tcgplayer") ?: return null to null
+        val normal = TCGPLAYER_NORMAL.firstNotNullOfOrNull { usd(tp.obj(it)) }
+        val foil = usd(tp.obj("reverse-holofoil"))
+        // A card printed only as reverse holo has no separate glitter choice.
+        return if (normal == null) foil to null else normal to foil?.takeIf { it != normal }
+    }
+
     fun parseCard(o: JsonObject, lang: String): Card? {
         val id = o.str("id") ?: return null
         val normal = price(o, NORMAL_PRICE)
         // Only a separate glitter price is worth offering as a choice.
         val foil = price(o, FOIL_PRICE)?.takeIf { it != normal }
+        val (usd, usdFoil) = tcgplayer(o)
         val set = o.obj("set")
         val count = set?.obj("cardCount")
         return Card(
@@ -106,6 +128,9 @@ object Tcgdex {
             illustrator = o.str("illustrator"),
             priceEur = normal,
             priceFoilEur = foil,
+            priceUsd = usd,
+            priceFoilUsd = usdFoil,
+            usdKnown = true,
             priceAt = System.currentTimeMillis(),
         )
     }
@@ -159,10 +184,15 @@ object Tcgdex {
         }
     }
 
-    /** EUR to CHF reference rate (European Central Bank via frankfurter.dev). */
-    suspend fun eurChf(): Double? {
-        val body = get("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=CHF") ?: return null
-        return (json.parseToJsonElement(body).jsonObject.obj("rates")?.get("CHF") as? JsonPrimitive)?.doubleOrNull
+    /** 1 EUR in CHF and in USD: reference rates of the European Central Bank via frankfurter.dev. */
+    suspend fun eurRates(): Pair<Double, Double>? {
+        val body = get("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=CHF,USD") ?: return null
+        val rates = json.parseToJsonElement(body).jsonObject.obj("rates") ?: return null
+        val chf = (rates["CHF"] as? JsonPrimitive)?.doubleOrNull ?: return null
+        val usd = (rates["USD"] as? JsonPrimitive)?.doubleOrNull ?: return null
+        // Guard against a broken answer turning every price into nonsense.
+        if (chf !in 0.3..3.0 || usd !in 0.3..3.0) return null
+        return chf to usd
     }
 }
 

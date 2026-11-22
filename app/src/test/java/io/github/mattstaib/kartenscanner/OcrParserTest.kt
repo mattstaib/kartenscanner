@@ -7,6 +7,40 @@ import org.junit.Test
 
 class OcrParserTest {
     @Test
+    fun nameIsTheTallestLineWithoutHpAndStage() {
+        val lines = listOf(
+            OcrLine("Basis", 30),
+            OcrLine("Pikachu KP 60", 80),
+            OcrLine("Donnerschock 20", 50),
+            OcrLine("Schwäche Resistenz Rückzug", 25),
+        )
+        assertEquals("Pikachu", OcrParser.nameGuess(lines))
+        assertEquals("Glurak ex", OcrParser.nameGuess(listOf(OcrLine("Phase 2 Glurak ex 330 KP", 90))))
+    }
+
+    @Test
+    fun noNameInNumbersOrNoise() {
+        assertNull(OcrParser.nameGuess(listOf(OcrLine("025/165", 40), OcrLine("KP 60", 80), OcrLine("x", 90))))
+        assertNull(OcrParser.nameGuess(emptyList()))
+    }
+
+    @Test
+    fun noNameFromACloseUpOfTheBottom() {
+        // Close to the bottom the attack name is the biggest print, but no hit points are in view.
+        val bottom = listOf(
+            OcrLine("Donnerschock", 120),
+            OcrLine("Schwäche Resistenz Rückzug", 60),
+            OcrLine("Illus. Ken Sugimori", 40),
+        )
+        assertNull(OcrParser.nameGuess(bottom))
+    }
+
+    @Test
+    fun nameFromACloseUpOfTheTop() {
+        assertEquals("Glumanda", OcrParser.nameGuess(listOf(OcrLine("Glumanda", 200), OcrLine("70 KP", 180))))
+        assertEquals("Hyperball", OcrParser.nameGuess(listOf(OcrLine("Trainer Item", 60), OcrLine("Hyperball", 150))))
+    }
+    @Test
     fun readsPlainNumber() {
         val h = OcrParser.hits("Pikachu KP 60\nMEW DE 025/165\n©2023 Pokémon").single()
         assertEquals("025", h.localId)

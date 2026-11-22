@@ -1,6 +1,7 @@
 package io.github.mattstaib.kartenscanner
 
 import android.app.Application
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Log
@@ -29,6 +30,16 @@ import java.net.URL
 import java.util.UUID
 import kotlin.coroutines.resume
 
+/** Countries where Cardmarket (and so EUR) is the natural default; Switzerland and Liechtenstein show CHF. */
+private val EUROPE = setOf(
+    "CH", "LI", "DE", "AT", "FR", "IT", "ES", "PT", "BE", "NL", "LU", "IE", "FI", "GR", "SK", "SI", "EE", "LV",
+    "LT", "MT", "CY", "HR", "PL", "CZ", "HU", "RO", "BG", "DK", "SE", "NO", "IS", "GB", "MC", "SM", "AD", "VA",
+)
+
+/** The phone's region (not the app language, which can be set per app): "CH", "US", ... */
+private val region: String get() = Resources.getSystem().configuration.locales[0].country
+private val inEurope: Boolean get() = region in EUROPE
+
 /** App state: profiles, collections (persisted as one JSON file) and the unsaved scan stacks. */
 class AppModel(app: Application) : AndroidViewModel(app) {
     private val file = File(app.filesDir, "sammlung.json")
@@ -50,13 +61,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch { runCatching { recognizer.ensureSets() } }
         if (System.currentTimeMillis() - data.eurChfAt > 12L * 3600 * 1000) {
-            viewModelScope.launch {
-                val rate = runCatching { Tcgdex.eurChf() }.getOrNull()
-                if (rate != null && rate > 0.3 && rate < 3.0) {
-                    update { it.copy(eurChf = rate, eurChfAt = System.currentTimeMillis()) }
-                }
-            }
+            viewModelScope.launch { refreshRates() }
         }
+    }
+
+    private suspend fun refreshRates() {
+        val (chf, usd) = runCatching { Tcgdex.eurRates() }.getOrNull() ?: return
+        update { it.copy(eurChf = chf, eurUsd = usd, eurChfAt = System.currentTimeMillis()) }
     }
 
     private fun load(): AppData =
@@ -109,10 +120,62 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     // ---- Money ----
 
-    fun chf(eur: Double): Double = eur * data.eurChf
-    fun chfLabel(eur: Double?): String =
-        if (eur == null) getApplication<Application>().getString(R.string.no_price) else "CHF " + money(chf(eur))
-    fun eurLabel(eur: Double?): String = if (eur == null) "" else "€ " + money(eur)
+    /** Where prices come from: chosen in the settings, else by the phone's region. */
+    val source: PriceSource
+        get() = PriceSource.of(data.source) ?: if (inEurope) PriceSource.Cardmarket else PriceSource.Tcgplayer
+
+    /** What prices are shown in: chosen in the settings, else by the phone's region. */
+    val currency: Currency
+        get() = data.currency?.let { c -> Currency.entries.firstOrNull { it.name == c } } ?: when (region) {
+            "CH", "LI" -> Currency.CHF
+            in EUROPE -> Currency.EUR
+            else -> Currency.USD
+        }
+
+    fun setSource(s: PriceSource) = update { it.copy(source = s.id) }
+    fun setCurrency(c: Currency) = update { it.copy(currency = c.name) }
+
+    /** True when the chosen source has no USD prices yet for some cards saved before TCGplayer was read. */
+    val needsPriceRefresh: Boolean
+        get() = source == PriceSource.Tcgplayer && data.owned.any { !it.card.usdKnown }
+
+    /** 1 EUR in [c]. */
+    private fun perEur(c: Currency): Double = when (c) {
+        Currency.EUR -> 1.0
+        Currency.CHF -> data.eurChf
+        Currency.USD -> data.eurUsd
+    }
+
+    fun convert(amount: Double, from: Currency, to: Currency): Double = amount / perEur(from) * perEur(to)
+
+    /** What this copy is worth in the chosen currency; null when the source has no price. */
+    fun price(card: Card): Double? = card.price(source)?.let { convert(it, source.currency, currency) }
+
+    fun canGlitter(card: Card): Boolean = card.canGlitter(source)
+
+    /** A card counts as a "treasure" from CHF 5 upwards, whatever the currency shown. */
+    fun isTreasure(card: Card): Boolean =
+        card.price(source)?.let { convert(it, source.currency, Currency.CHF) >= TREASURE_CHF } == true
+
+    fun total(cards: List<Card>): Double = cards.sumOf { price(it) ?: 0.0 }
+    fun totalOwned(items: List<Owned>): Double = items.sumOf { (price(it.card) ?: 0.0) * it.qty }
+
+    /** "CHF 12.50", or "no price". */
+    fun label(amount: Double?): String =
+        if (amount == null) getApplication<Application>().getString(R.string.no_price) else currency.format(amount)
+
+    fun priceLabel(card: Card): String = label(price(card))
+
+    /** The same amount in the marketplace's own currency ("€ 11.20"), or "" when that is the shown currency. */
+    fun sourceLabel(amount: Double?): String =
+        if (amount == null || source.currency == currency) "" else source.currency.format(convert(amount, currency, source.currency))
+
+    /** "1 € = CHF 0.924", or null when no conversion happens. */
+    fun rateLabel(): String? {
+        if (source.currency == currency) return null
+        val rate = String.format(java.util.Locale.ROOT, "%.3f", convert(1.0, source.currency, currency))
+        return "1 ${source.currency.symbol} = ${currency.symbol} $rate"
+    }
 
     // ---- Collections ----
 
@@ -121,7 +184,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun ownedQty(profileId: String, cardId: String): Int =
         data.owned.filter { it.profileId == profileId && it.card.id == cardId }.sumOf { it.qty }
 
-    fun valueEur(items: List<Owned>): Double = items.sumOf { (it.card.value ?: 0.0) * it.qty }
 
     fun addToCollection(profileId: String, cards: List<Card>) = update { d ->
         var owned = d.owned
@@ -192,12 +254,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         update { d ->
             d.copy(owned = d.owned.map { o ->
                 val f = fresh[o.card.id] ?: return@map o
-                o.copy(card = o.card.copy(priceEur = f.priceEur, priceFoilEur = f.priceFoilEur, priceAt = f.priceAt))
+                o.copy(
+                    card = o.card.copy(
+                        priceEur = f.priceEur, priceFoilEur = f.priceFoilEur,
+                        priceUsd = f.priceUsd, priceFoilUsd = f.priceFoilUsd, usdKnown = true,
+                        priceAt = f.priceAt,
+                    )
+                )
             })
         }
-        runCatching { Tcgdex.eurChf() }.getOrNull()?.let { rate ->
-            if (rate > 0.3 && rate < 3.0) update { it.copy(eurChf = rate, eurChfAt = System.currentTimeMillis()) }
-        }
+        refreshRates()
         return failed
     }
 
@@ -270,7 +336,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 Log.i(
                     "KartenTest",
                     "RESULT url=$url -> " + (result?.let {
-                        "${it.card.id} [${it.card.lang}] ${it.card.name} eur=${it.card.priceEur} unsure=${it.unsure} alt=${it.alternatives.map { a -> a.id }}"
+                        "${it.card.id} [${it.card.lang}] ${it.card.name} eur=${it.card.priceEur} usd=${it.card.priceUsd} unsure=${it.unsure} alt=${it.alternatives.map { a -> a.id }}"
                     } ?: "none (hit=${hit?.key})"),
                 )
             } catch (e: Exception) {

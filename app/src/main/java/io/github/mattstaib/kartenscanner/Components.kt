@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+
 package io.github.mattstaib.kartenscanner
 
 import androidx.compose.animation.core.Animatable
@@ -12,37 +14,53 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -60,13 +78,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -88,14 +107,6 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-val Cream = Color(0xFFFFF7E8)
-val Ink = Color(0xFF1F2340)
-val InkSoft = Color(0xFF6B6F8A)
-val Brand = Color(0xFF3E63DD)
-val Gold = Color(0xFFFFB224)
-val Danger = Color(0xFFD93D42)
-val Night = Color(0xFF14172B)
-
 val ProfileColors = listOf(
     Color(0xFFE5484D), Color(0xFFF76B15), Color(0xFFDDA000), Color(0xFF30A46C),
     Color(0xFF12A594), Color(0xFF3E63DD), Color(0xFF8E4EC6), Color(0xFFD6409F),
@@ -114,27 +125,125 @@ fun cardsText(n: Int): String = pluralStringResource(R.plurals.cards_count, n, n
 /** A card counts as a "treasure" from this value (CHF) upwards. */
 const val TREASURE_CHF = 5.0
 
+// ---- Buttons ----
+
+/** The one main action of a screen or panel: filled, full height, usually at the bottom. */
 @Composable
-fun KartenTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = Brand,
-            onPrimary = Color.White,
-            secondary = Gold,
-            background = Cream,
-            onBackground = Ink,
-            surface = Color.White,
-            onSurface = Ink,
-            surfaceVariant = Color(0xFFF1E9D8),
-            onSurfaceVariant = InkSoft,
-            surfaceContainer = Color.White,
-            surfaceContainerHigh = Color.White,
-            surfaceContainerLow = Color.White,
-            error = Danger,
-        ),
-        content = content,
+fun PrimaryButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.height(PrimaryButtonHeight),
+        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Color.White),
+        contentPadding = PaddingValues(horizontal = Space.xl),
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 18.sp), maxLines = 1)
+    }
+}
+
+/** Icon and label inside a button. */
+@Composable
+fun RowScope.IconLabel(icon: ImageVector, text: String) {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+    Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+/** One choice out of a few, or an on/off filter. */
+@Composable
+fun ChoiceChip(label: String, selected: Boolean, leadingIcon: ImageVector? = null, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label, maxLines = 1) },
+        leadingIcon = (leadingIcon ?: if (selected) Icons.Filled.Check else null)?.let { icon ->
+            { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) }
+        },
     )
 }
+
+/** Optional switch: "this copy glitters", which swaps in the glitter price. */
+@Composable
+fun GlitterToggle(on: Boolean, onToggle: () -> Unit) {
+    ChoiceChip(stringResource(if (on) R.string.glitter_on else R.string.glitter_off), on, onClick = onToggle)
+}
+
+/** Two or three views of the same screen. */
+@Composable
+fun Segmented(options: List<String>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
+    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
+        options.forEachIndexed { i, label ->
+            SegmentedButton(
+                selected = i == selected,
+                onClick = { onSelect(i) },
+                shape = SegmentedButtonDefaults.itemShape(i, options.size),
+            ) { Text(label, maxLines = 1) }
+        }
+    }
+}
+
+// ---- Content blocks ----
+
+/** A white block on the cream background: a group of settings, a list row, a summary. */
+@Composable
+fun Panel(
+    modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.large,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    ) {
+        Column(
+            (if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(Space.l),
+            content = content,
+        )
+    }
+}
+
+/** What a screen shows when there is nothing yet, with the action that changes that. */
+@Composable
+fun EmptyState(
+    emoji: String,
+    title: String?,
+    text: String,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
+) {
+    Column(
+        modifier.fillMaxSize().padding(Space.xxl),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(emoji, fontSize = 64.sp)
+        Spacer(Modifier.height(Space.s))
+        if (title != null) Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        if (action != null) {
+            Spacer(Modifier.height(Space.xl))
+            action()
+        }
+    }
+}
+
+/** Small coloured label: a count, "you have 2×", a trophy. */
+@Composable
+fun Pill(text: String, color: Color, modifier: Modifier = Modifier, textColor: Color = Color.White) {
+    Box(modifier.background(color, CircleShape).padding(horizontal = Space.s + 2.dp, vertical = 2.dp)) {
+        Text(text, style = MaterialTheme.typography.labelMedium, color = textColor, maxLines = 1)
+    }
+}
+
+// ---- Profiles ----
 
 /** The row of collectors. One tap switches who the app is working for. */
 @Composable
@@ -144,40 +253,33 @@ fun ProfileBar(model: AppModel, modifier: Modifier = Modifier, badge: (Profile) 
         modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = Space.m, vertical = Space.s),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
         model.data.profiles.forEach { p ->
             val on = p.id == active?.id
             Surface(
-                shape = RoundedCornerShape(50),
-                color = if (on) p.tint else Color.White,
+                onClick = { model.setActive(p.id) },
+                shape = CircleShape,
+                color = if (on) p.tint else MaterialTheme.colorScheme.surfaceContainerLowest,
                 border = if (on) null else BorderStroke(2.dp, p.tint.copy(alpha = 0.45f)),
-                shadowElevation = if (on) 4.dp else 0.dp,
-                modifier = Modifier.clip(RoundedCornerShape(50)).clickable { model.setActive(p.id) },
+                shadowElevation = if (on) 3.dp else 0.dp,
             ) {
                 Row(
-                    Modifier.padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+                    Modifier.padding(start = 6.dp, end = Space.l, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AvatarDot(p, 40.dp)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Space.s))
                     Text(
                         p.name,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (on) Color.White else Ink,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (on) Color.White else MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                     )
                     badge(p)?.let {
-                        Spacer(Modifier.width(8.dp))
-                        Box(
-                            Modifier
-                                .background(if (on) Color.White else p.tint, CircleShape)
-                                .padding(horizontal = 8.dp, vertical = 2.dp),
-                        ) {
-                            Text(it, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (on) p.tint else Color.White)
-                        }
+                        Spacer(Modifier.width(Space.s))
+                        Pill(it, if (on) Color.White else p.tint, textColor = if (on) p.tint else Color.White)
                     }
                 }
             }
@@ -202,25 +304,25 @@ fun CardImage(
     name: String,
     modifier: Modifier = Modifier,
     dimmed: Boolean = false,
-    corner: Dp = 8.dp,
+    shape: Shape = MaterialTheme.shapes.small,
 ) {
     Box(
         modifier
             .aspectRatio(63f / 88f)
-            .clip(RoundedCornerShape(corner))
-            .background(Color(0xFFE6E0D2)),
+            .clip(shape)
+            .background(CardPlaceholder),
         contentAlignment = Alignment.Center,
     ) {
         // The name is a stand-in for a missing picture; under a faded picture it would show through.
         if (url == null || !dimmed) {
             Text(
                 name,
-                fontSize = 11.sp,
-                color = InkSoft,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(4.dp),
+                modifier = Modifier.padding(Space.xs),
             )
         }
         if (url != null) {
@@ -235,76 +337,19 @@ fun CardImage(
     }
 }
 
-@Composable
-fun Pill(text: String, color: Color, modifier: Modifier = Modifier, textColor: Color = Color.White) {
-    Box(modifier.background(color, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp)) {
-        Text(text, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = textColor, maxLines = 1)
-    }
-}
+// ---- Dialogs ----
 
-/** Optional switch: "this copy glitters", which swaps in the glitter price. */
+/**
+ * A dialog that covers the whole screen, drawn edge to edge like the main screens.
+ * Close sits top left, the dialog's own actions (favourite, delete) top right.
+ */
 @Composable
-fun GlitterToggle(on: Boolean, modifier: Modifier = Modifier, onToggle: () -> Unit) {
-    Box(
-        modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (on) Gold else Color.White)
-            .border(2.dp, Gold, RoundedCornerShape(50))
-            .clickable(onClick = onToggle)
-            .padding(horizontal = 12.dp, vertical = 5.dp),
-    ) {
-        Text(stringResource(if (on) R.string.glitter_on else R.string.glitter_off), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1)
-    }
-}
-
-/** Two or three big choices in one rounded bar. */
-@Composable
-fun Segmented(options: List<String>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
-    Row(
-        modifier
-            .background(Color(0xFFF1E9D8), RoundedCornerShape(50))
-            .padding(4.dp),
-    ) {
-        options.forEachIndexed { i, label ->
-            val on = i == selected
-            Box(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(50))
-                    .background(if (on) Ink else Color.Transparent)
-                    .clickable { onSelect(i) }
-                    .padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(label, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = if (on) Color.White else Ink)
-            }
-        }
-    }
-}
-
-@Composable
-fun BigButton(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = Brand,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
+fun FullScreenDialog(
+    title: String,
+    onClose: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.height(54.dp),
-        shape = RoundedCornerShape(50),
-        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Color.White),
-        contentPadding = PaddingValues(horizontal = 20.dp),
-    ) {
-        Text(text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-    }
-}
-
-/** A dialog that covers the whole screen, drawn edge to edge like the main screens. */
-@Composable
-fun FullScreenDialog(onClose: () -> Unit, content: @Composable () -> Unit) {
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -318,18 +363,37 @@ fun FullScreenDialog(onClose: () -> Unit, content: @Composable () -> Unit) {
                 insets.isAppearanceLightNavigationBars = true
             }
         }
-        Surface(Modifier.fillMaxSize(), color = Cream) {
-            Box(Modifier.fillMaxSize().systemBarsPadding().imePadding()) { content() }
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
+                TopAppBar(
+                    title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    navigationIcon = {
+                        IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.close)) }
+                    },
+                    actions = actions,
+                    windowInsets = WindowInsets(0),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                )
+                content()
+            }
         }
     }
 }
 
+/** Asks before something is deleted or replaced. The confirming button is red. */
 @Composable
-fun DialogHeader(title: String, onClose: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, fontSize = 24.sp, fontWeight = FontWeight.Black, color = Ink, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        TextButton(onClick = onClose) { Text("✕", fontSize = 26.sp, color = Ink) }
-    }
+fun ConfirmDialog(title: String, text: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(text, style = MaterialTheme.typography.bodyLarge) },
+        confirmButton = {
+            TextButton(onClick = onConfirm, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+                Text(confirm)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 /** Create or edit a collector: name, avatar, colour. */
@@ -340,9 +404,9 @@ fun ProfileEditor(model: AppModel, existing: Profile?, onDone: () -> Unit, canCa
     var color by remember { mutableIntStateOf(existing?.color ?: (model.data.profiles.size % ProfileColors.size)) }
     AlertDialog(
         onDismissRequest = { if (canCancel) onDone() },
-        title = { Text(stringResource(if (existing == null) R.string.profile_new_title else R.string.profile_edit_title), fontWeight = FontWeight.Black) },
+        title = { Text(stringResource(if (existing == null) R.string.profile_new_title else R.string.profile_edit_title)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(14) },
@@ -351,51 +415,51 @@ fun ProfileEditor(model: AppModel, existing: Profile?, onDone: () -> Unit, canCa
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(Modifier.height(14.dp))
-                Text(stringResource(R.string.profile_avatar), fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                Avatars.chunked(8).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        row.forEach { a ->
-                            Box(
-                                Modifier
-                                    .size(34.dp)
-                                    .clip(CircleShape)
-                                    .background(if (a == avatar) ProfileColors[color].copy(alpha = 0.3f) else Color.Transparent)
-                                    .clickable { avatar = a },
-                                contentAlignment = Alignment.Center,
-                            ) { Text(a, fontSize = 22.sp) }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-                Text(stringResource(R.string.profile_color), fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    ProfileColors.forEachIndexed { i, c ->
+                Spacer(Modifier.height(Space.l))
+                Text(stringResource(R.string.profile_avatar), style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(Space.xs))
+                // 48 dp per choice, four in a row: big enough for small fingers.
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, maxItemsInEachRow = 4) {
+                    Avatars.forEach { a ->
                         Box(
                             Modifier
-                                .size(32.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
-                                .background(c)
-                                .border(if (i == color) 4.dp else 0.dp, if (i == color) Ink else Color.Transparent, CircleShape)
-                                .clickable { color = i },
-                        )
+                                .background(if (a == avatar) ProfileColors[color].copy(alpha = 0.3f) else Color.Transparent)
+                                .clickable { avatar = a },
+                            contentAlignment = Alignment.Center,
+                        ) { Text(a, fontSize = 26.sp) }
+                    }
+                }
+                Spacer(Modifier.height(Space.l))
+                Text(stringResource(R.string.profile_color), style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(Space.xs))
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, maxItemsInEachRow = 4) {
+                    ProfileColors.forEachIndexed { i, c ->
+                        Box(Modifier.size(48.dp).clickable { color = i }, contentAlignment = Alignment.Center) {
+                            Box(
+                                Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(c)
+                                    .border(if (i == color) 4.dp else 0.dp, if (i == color) Ink else Color.Transparent, CircleShape),
+                            )
+                        }
                     }
                 }
             }
         },
         confirmButton = {
-            Button(
+            TextButton(
                 enabled = name.isNotBlank(),
                 onClick = {
                     model.saveProfile(existing?.id, name.trim(), color, avatar)
                     onDone()
                 },
-            ) { Text(stringResource(R.string.save), fontSize = 17.sp) }
+            ) { Text(stringResource(R.string.save)) }
         },
         dismissButton = if (canCancel) {
-            { TextButton(onClick = onDone) { Text(stringResource(R.string.cancel), fontSize = 17.sp) } }
+            { TextButton(onClick = onDone) { Text(stringResource(R.string.cancel)) } }
         } else null,
     )
 }
@@ -442,62 +506,67 @@ fun SearchDialog(model: AppModel, onClose: () -> Unit, onPick: (Card) -> Unit) {
         }
     }
 
-    FullScreenDialog(onClose) {
-        Column(Modifier.fillMaxSize()) {
-            DialogHeader(stringResource(R.string.search_title), onClose)
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = { Text(stringResource(R.string.search_label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, capitalization = KeyboardCapitalization.Words),
-                    keyboardActions = KeyboardActions(onSearch = { search() }),
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(8.dp))
-                BigButton("🔎", onClick = { search() }, enabled = !busy)
-            }
-            when {
-                busy -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                message != null -> Text(message!!, fontSize = 18.sp, modifier = Modifier.padding(24.dp))
-                results == null -> Text(stringResource(R.string.search_hint), fontSize = 18.sp, color = InkSoft, modifier = Modifier.padding(24.dp))
-            }
-            results?.let { list ->
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(3),
-                    contentPadding = PaddingValues(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    items(list, key = { it.id }) { b ->
-                        Column(
-                            Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = !busy) {
-                                busy = true
-                                scope.launch {
-                                    try {
-                                        val card = model.fetchFull(b)
-                                        if (card != null) onPick(card) else message = loadFailed
-                                    } catch (e: Exception) {
-                                        message = offline
-                                    } finally {
-                                        busy = false
-                                    }
+    FullScreenDialog(stringResource(R.string.search_title), onClose) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text(stringResource(R.string.search_label)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, capitalization = KeyboardCapitalization.Words),
+            keyboardActions = KeyboardActions(onSearch = { search() }),
+            trailingIcon = {
+                IconButton(onClick = { search() }, enabled = !busy) {
+                    Icon(Icons.Filled.Search, stringResource(R.string.search_button))
+                }
+            },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = Space.s),
+        )
+        when {
+            busy -> Box(Modifier.fillMaxWidth().padding(Space.xxl), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            message != null -> Text(message!!, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(Space.xl))
+            results == null -> Text(
+                stringResource(R.string.search_hint),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(Space.xl),
+            )
+        }
+        results?.let { list ->
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(3),
+                contentPadding = PaddingValues(Space.m),
+                horizontalArrangement = Arrangement.spacedBy(Space.m),
+                verticalArrangement = Arrangement.spacedBy(Space.m),
+                modifier = Modifier.weight(1f),
+            ) {
+                items(list, key = { it.id }) { b ->
+                    Column(
+                        Modifier.clip(MaterialTheme.shapes.small).clickable(enabled = !busy) {
+                            busy = true
+                            scope.launch {
+                                try {
+                                    val card = model.fetchFull(b)
+                                    if (card != null) onPick(card) else message = loadFailed
+                                } catch (e: Exception) {
+                                    message = offline
+                                } finally {
+                                    busy = false
                                 }
-                            },
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            CardImage(b.image?.let { "$it/low.webp" }, b.name)
-                            Text(b.name, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(b.id, fontSize = 11.sp, color = InkSoft, maxLines = 1)
-                        }
+                            }
+                        },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        CardImage(b.image?.let { "$it/low.webp" }, b.name)
+                        Text(b.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(b.id, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                 }
             }
         }
     }
 }
+
+// ---- Effects ----
 
 /** A burst of gold sparkles, played once per [trigger] change. */
 @Composable
@@ -538,19 +607,4 @@ fun Sparkles(trigger: Int, modifier: Modifier = Modifier) {
             drawCircle(color.copy(alpha = fade), r * 0.4f, pos)
         }
     }
-}
-
-@Composable
-fun ConfirmDialog(title: String, text: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title, fontWeight = FontWeight.Black) },
-        text = { Text(text, fontSize = 17.sp) },
-        confirmButton = {
-            Button(onClick = onConfirm, colors = ButtonDefaults.buttonColors(containerColor = Danger)) {
-                Text(confirm, fontSize = 17.sp)
-            }
-        },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), fontSize = 17.sp) } },
-    )
 }

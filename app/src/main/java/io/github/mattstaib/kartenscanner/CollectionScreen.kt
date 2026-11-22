@@ -22,13 +22,22 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,7 +52,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,7 +59,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 
 @Composable
-fun CollectionScreen(model: AppModel) {
+fun CollectionScreen(model: AppModel, onScan: () -> Unit) {
     val profile = model.activeProfile ?: return
     val owned = model.ownedBy(profile.id)
     var view by rememberSaveable { mutableIntStateOf(0) }
@@ -61,21 +69,20 @@ fun CollectionScreen(model: AppModel) {
     Column(Modifier.fillMaxSize()) {
         ProfileBar(model) { p -> model.ownedBy(p.id).sumOf { it.qty }.takeIf { it > 0 }?.toString() }
         if (owned.isEmpty()) {
-            Column(
-                Modifier.fillMaxSize().padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+            EmptyState(
+                "🃏",
+                stringResource(R.string.no_cards_title),
+                stringResource(R.string.no_cards_text, profile.name),
             ) {
-                Text("🃏", fontSize = 64.sp)
-                Text(stringResource(R.string.no_cards_title), fontSize = 24.sp, fontWeight = FontWeight.Black)
-                Text(
-                    stringResource(R.string.no_cards_text, profile.name),
-                    fontSize = 17.sp, color = InkSoft, textAlign = TextAlign.Center,
-                )
+                PrimaryButton(stringResource(R.string.tab_scan), color = profile.tint, onClick = onScan)
             }
             return@Column
         }
-        Segmented(listOf(stringResource(R.string.view_cards), stringResource(R.string.view_sets)), view, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { view = it }
+        Segmented(
+            listOf(stringResource(R.string.view_cards), stringResource(R.string.view_sets)),
+            view,
+            Modifier.padding(horizontal = Gutter, vertical = Space.xs),
+        ) { view = it }
         if (view == 0) CardsGrid(model, profile, owned) { detailId = it } else SetsList(model, owned) { openSet = it }
     }
 
@@ -96,68 +103,83 @@ private fun CardsGrid(model: AppModel, profile: Profile, owned: List<Owned>, onO
         .filter { !onlyFavorites || it.favorite }
         .let { list ->
             when (sort) {
-                1 -> list.sortedByDescending { it.card.value ?: -1.0 }
+                1 -> list.sortedByDescending { model.price(it.card) ?: -1.0 }
                 2 -> list.sortedBy { it.card.name.lowercase() }
                 else -> list.sortedByDescending { it.addedAt }
             }
         }
-    val top = owned.filter { it.card.value != null }.sortedByDescending { it.card.value }.take(3)
+    val top = owned.filter { model.price(it.card) != null }.sortedByDescending { model.price(it.card) }.take(3)
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = Gutter, end = Gutter, top = Space.s, bottom = Space.xl),
+        horizontalArrangement = Arrangement.spacedBy(Space.m),
+        verticalArrangement = Arrangement.spacedBy(Space.m),
         modifier = Modifier.fillMaxSize(),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
+                // Summary: what the whole collection is worth.
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(MaterialTheme.shapes.large)
                         .background(profile.tint)
-                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                        .padding(horizontal = Space.l + 2.dp, vertical = Space.m + 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.collection_worth), fontSize = 15.sp, color = Color.White.copy(alpha = 0.9f), fontWeight = FontWeight.Bold)
-                        Text("CHF " + money(model.chf(model.valueEur(owned))), fontSize = 36.sp, fontWeight = FontWeight.Black, color = Color.White)
-                        Text("€ " + money(model.valueEur(owned)), fontSize = 14.sp, color = Color.White.copy(alpha = 0.85f))
+                        Text(stringResource(R.string.collection_worth), style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.9f))
+                        val total = model.totalOwned(owned)
+                        Text(model.label(total), style = MaterialTheme.typography.displaySmall, color = Color.White)
+                        val original = model.sourceLabel(total)
+                        if (original.isNotEmpty()) Text(original, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f))
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         val count = owned.sumOf { it.qty }
-                        Text("$count", fontSize = 30.sp, fontWeight = FontWeight.Black, color = Color.White)
-                        Text(pluralStringResource(R.plurals.cards_word, count), fontSize = 14.sp, color = Color.White.copy(alpha = 0.9f))
+                        Text("$count", style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                        Text(pluralStringResource(R.plurals.cards_word, count), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.9f))
                     }
                 }
                 if (top.isNotEmpty()) {
-                    Spacer(Modifier.height(14.dp))
-                    Text(stringResource(R.string.treasure_chest), fontSize = 19.sp, fontWeight = FontWeight.Black)
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Spacer(Modifier.height(Space.l))
+                    Text(stringResource(R.string.treasure_chest), style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(Space.s))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
                         top.forEachIndexed { i, o ->
                             Column(
-                                Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { onOpen(o.card.key) },
+                                Modifier.weight(1f).clip(MaterialTheme.shapes.small).clickable { onOpen(o.card.key) },
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Box(contentAlignment = Alignment.TopStart) {
                                     CardImage(o.card.thumbUrl, o.card.name)
                                     Text(listOf("🥇", "🥈", "🥉")[i], fontSize = 24.sp)
                                 }
-                                Text(model.chfLabel(o.card.value), fontSize = 15.sp, fontWeight = FontWeight.Black)
+                                Text(model.priceLabel(o.card), style = MaterialTheme.typography.labelLarge)
                             }
                         }
                         repeat(3 - top.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(Space.l))
+                // Sorting on the left, the favourites filter on the right.
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     listOf(R.string.sort_newest, R.string.sort_value, R.string.sort_name).map { stringResource(it) }.forEachIndexed { i, label ->
-                        Chip(label, sort == i) { sort = i }
+                        ChoiceChip(label, sort == i) { sort = i }
                     }
                     Spacer(Modifier.weight(1f))
-                    Chip("♥", onlyFavorites, Danger) { onlyFavorites = !onlyFavorites }
+                    FilterChip(
+                        selected = onlyFavorites,
+                        onClick = { onlyFavorites = !onlyFavorites },
+                        label = {
+                            Icon(
+                                if (onlyFavorites) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                stringResource(R.string.favorite),
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        },
+                    )
                 }
             }
         }
@@ -165,121 +187,125 @@ private fun CardsGrid(model: AppModel, profile: Profile, owned: List<Owned>, onO
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     stringResource(R.string.no_favorites),
-                    fontSize = 16.sp, color = InkSoft, modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = Space.l),
                 )
             }
         }
         items(shown, key = { it.card.key }) { o ->
             Column(
-                Modifier.clip(RoundedCornerShape(10.dp)).clickable { onOpen(o.card.key) },
+                Modifier.clip(MaterialTheme.shapes.small).clickable { onOpen(o.card.key) },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box {
                     CardImage(o.card.thumbUrl, o.card.name)
                     if (o.qty > 1) {
-                        Pill("${o.qty}×", Ink, Modifier.align(Alignment.TopEnd).padding(4.dp))
+                        Pill("${o.qty}×", Ink, Modifier.align(Alignment.TopEnd).padding(Space.xs))
                     }
                     if (o.card.foil) {
-                        Text("✨", fontSize = 18.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 2.dp))
+                        Text("✨", fontSize = 18.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(end = Space.xs, bottom = 2.dp))
                     }
                     if (o.favorite) {
-                        Text("♥", fontSize = 20.sp, color = Danger, modifier = Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 2.dp))
+                        Icon(
+                            Icons.Filled.Favorite, stringResource(R.string.favorite),
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.align(Alignment.BottomStart).padding(Space.xs).size(20.dp),
+                        )
                     }
                 }
                 Text(
-                    model.chfLabel(o.card.value),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (o.card.value == null) InkSoft else Ink,
+                    model.priceLabel(o.card),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (model.price(o.card) == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
     }
 }
 
-@Composable
-fun Chip(label: String, selected: Boolean, color: Color = Ink, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (selected) color else Color.White)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-    ) {
-        Text(label, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (selected) Color.White else Ink)
-    }
-}
-
+/** One card of the collection. Its actions (favourite, delete) sit in the top bar. */
 @Composable
 fun CardDetailDialog(model: AppModel, profile: Profile, owned: Owned, onKeyChange: (String) -> Unit, onClose: () -> Unit) {
     val card = owned.card
     var confirmRemove by remember { mutableStateOf(false) }
-    FullScreenDialog(onClose) {
-        Column(Modifier.fillMaxSize()) {
-            DialogHeader(card.name, onClose)
-            Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(contentAlignment = Alignment.BottomEnd) {
-                    CardImage(card.largeUrl ?: card.thumbUrl, card.name, Modifier.fillMaxWidth(0.72f), corner = 14.dp)
-                    Box(
-                        Modifier
-                            .padding(6.dp)
-                            .size(54.dp)
-                            .clip(CircleShape)
-                            .background(Color.White)
-                            .clickable { model.toggleFavorite(profile.id, card.key) },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(if (owned.favorite) "♥" else "♡", fontSize = 30.sp, color = Danger)
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(model.chfLabel(card.value), fontSize = if (card.value == null) 24.sp else 40.sp, fontWeight = FontWeight.Black, color = Ink)
-                if (card.value != null) {
-                    Text(stringResource(R.string.price_from, model.eurLabel(card.value), shortDate(card.priceAt)), fontSize = 14.sp, color = InkSoft)
-                    if (owned.qty > 1) {
-                        Text(stringResource(R.string.qty_total, owned.qty, money(model.chf(card.value ?: 0.0) * owned.qty)), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    }
-                } else {
-                    Text(stringResource(R.string.no_market_price), fontSize = 14.sp, color = InkSoft)
-                }
-                if (card.canGlitter) {
-                    Spacer(Modifier.height(8.dp))
-                    GlitterToggle(card.foil) { onKeyChange(model.setFoil(profile.id, card.key, !card.foil)) }
-                    Text(
-                        stringResource(R.string.glitter_hint),
-                        fontSize = 13.sp, color = InkSoft, textAlign = TextAlign.Center,
-                    )
-                }
-                Spacer(Modifier.height(14.dp))
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
-                    Fact(stringResource(R.string.fact_set), card.setName)
-                    Fact(stringResource(R.string.fact_number), card.numberLabel)
-                    card.rarity?.let { Fact(stringResource(R.string.fact_rarity), it) }
-                    card.category?.let { Fact(stringResource(R.string.fact_category), it) }
-                    if (card.types.isNotEmpty()) Fact(stringResource(R.string.fact_type), card.types.joinToString(", "))
-                    card.hp?.let { Fact(stringResource(R.string.fact_hp), it.toString()) }
-                    card.stage?.let { Fact(stringResource(R.string.fact_stage), it) }
-                    card.illustrator?.let { Fact(stringResource(R.string.fact_illustrator), it) }
-                }
-                Spacer(Modifier.height(14.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.quantity), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(16.dp))
-                    RoundButton("−", enabled = owned.qty > 1) { model.setQty(profile.id, card.key, owned.qty - 1) }
-                    Text("${owned.qty}", fontSize = 26.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(56.dp), textAlign = TextAlign.Center)
-                    RoundButton("+") { model.setQty(profile.id, card.key, owned.qty + 1) }
-                }
-                Spacer(Modifier.height(18.dp))
-                OutlinedButton(onClick = { confirmRemove = true }) {
-                    Text(stringResource(R.string.remove_from_collection), fontSize = 16.sp, color = Danger)
-                }
-                Spacer(Modifier.height(24.dp))
+    FullScreenDialog(
+        title = card.name,
+        onClose = onClose,
+        actions = {
+            IconButton(onClick = { model.toggleFavorite(profile.id, card.key) }) {
+                Icon(
+                    if (owned.favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    stringResource(R.string.favorite),
+                    tint = MaterialTheme.colorScheme.error,
+                )
             }
+            IconButton(onClick = { confirmRemove = true }) {
+                Icon(Icons.Filled.Delete, stringResource(R.string.remove_from_collection))
+            }
+        },
+    ) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Gutter),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            CardImage(card.largeUrl ?: card.thumbUrl, card.name, Modifier.fillMaxWidth(0.72f), shape = MaterialTheme.shapes.medium)
+            Spacer(Modifier.height(Space.m))
+            val price = model.price(card)
+            Text(
+                model.label(price),
+                style = if (price == null) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall,
+            )
+            if (price != null) {
+                // "€ 11.20 · Cardmarket price of 19.11.26"; without the first part when no conversion happens.
+                val line = stringResource(R.string.price_from, model.sourceLabel(price), model.source.title, shortDate(card.priceAt))
+                Text(line.removePrefix(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (owned.qty > 1) {
+                    Text(stringResource(R.string.qty_total, owned.qty, model.label(price * owned.qty)), style = MaterialTheme.typography.titleSmall)
+                }
+            } else {
+                Text(stringResource(R.string.no_market_price), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (model.canGlitter(card)) {
+                Spacer(Modifier.height(Space.s))
+                GlitterToggle(card.foil) { onKeyChange(model.setFoil(profile.id, card.key, !card.foil)) }
+                Text(
+                    stringResource(R.string.glitter_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Spacer(Modifier.height(Space.l))
+            Panel {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.quantity), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    FilledTonalIconButton(onClick = { model.setQty(profile.id, card.key, owned.qty - 1) }, enabled = owned.qty > 1) {
+                        Icon(AppIcons.Minus, stringResource(R.string.qty_less))
+                    }
+                    Text(
+                        "${owned.qty}",
+                        style = MaterialTheme.typography.headlineSmall,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.width(56.dp),
+                    )
+                    FilledTonalIconButton(onClick = { model.setQty(profile.id, card.key, owned.qty + 1) }) {
+                        Icon(Icons.Filled.Add, stringResource(R.string.qty_more))
+                    }
+                }
+            }
+            Spacer(Modifier.height(Space.m))
+            Panel {
+                Fact(stringResource(R.string.fact_set), card.setName)
+                Fact(stringResource(R.string.fact_number), card.numberLabel)
+                card.rarity?.let { Fact(stringResource(R.string.fact_rarity), it) }
+                card.category?.let { Fact(stringResource(R.string.fact_category), it) }
+                if (card.types.isNotEmpty()) Fact(stringResource(R.string.fact_type), card.types.joinToString(", "))
+                card.hp?.let { Fact(stringResource(R.string.fact_hp), it.toString()) }
+                card.stage?.let { Fact(stringResource(R.string.fact_stage), it) }
+                card.illustrator?.let { Fact(stringResource(R.string.fact_illustrator), it) }
+            }
+            Spacer(Modifier.height(Space.xl))
         }
     }
     if (confirmRemove) {
@@ -299,23 +325,9 @@ fun CardDetailDialog(model: AppModel, profile: Profile, owned: Owned, onKeyChang
 
 @Composable
 private fun Fact(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-        Text(label, fontSize = 16.sp, color = InkSoft, modifier = Modifier.width(110.dp))
-        Text(value, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
-    }
-}
-
-@Composable
-private fun RoundButton(label: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(if (enabled) Ink else Color(0xFFD9D4C7))
-            .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, fontSize = 26.sp, fontWeight = FontWeight.Black, color = Color.White)
+    Row(Modifier.fillMaxWidth().padding(vertical = Space.xs)) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(110.dp))
+        Text(value, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = MaterialTheme.typography.titleMedium.fontWeight))
     }
 }
 
@@ -346,37 +358,35 @@ private fun setProgress(owned: List<Owned>): List<SetProgress> =
 @Composable
 private fun SetsList(model: AppModel, owned: List<Owned>, onOpen: (SetProgress) -> Unit) {
     val sets = setProgress(owned)
-    LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize()) {
+    LazyColumn(
+        contentPadding = PaddingValues(horizontal = Gutter, vertical = Space.m),
+        verticalArrangement = Arrangement.spacedBy(Space.m),
+        modifier = Modifier.fillMaxSize(),
+    ) {
         items(sets, key = { it.setId }) { s ->
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color.White)
-                    .clickable { onOpen(s) }
-                    .padding(16.dp),
-            ) {
+            Panel(onClick = { onOpen(s) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (s.logo != null) {
                         AsyncImage("${s.logo}.webp", s.name, Modifier.height(34.dp).width(84.dp))
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(Space.m))
                     }
-                    Text(s.name, fontSize = 19.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("›", fontSize = 28.sp, color = InkSoft)
+                    Text(s.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Space.s))
                 val fraction = if (s.total > 0) s.ownedIds.size.toFloat() / s.total else 0f
                 LinearProgressIndicator(
                     progress = { fraction.coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(50)),
-                    color = model.activeProfile?.tint ?: Brand,
-                    trackColor = Color(0xFFF1E9D8),
+                    modifier = Modifier.fillMaxWidth().height(12.dp).clip(CircleShape),
+                    color = model.activeProfile?.tint ?: MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     drawStopIndicator = {},
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     if (s.total > 0) stringResource(R.string.set_progress, s.ownedIds.size, s.total) else cardsText(s.ownedIds.size),
-                    fontSize = 16.sp, fontWeight = FontWeight.Bold, color = InkSoft,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -397,41 +407,36 @@ private fun SetDialog(model: AppModel, profile: Profile, set: SetProgress, onClo
             failed = true
         }
     }
-    FullScreenDialog(onClose) {
-        Column(Modifier.fillMaxSize()) {
-            DialogHeader(set.name, onClose)
-            val list = cards
-            when {
-                failed -> Column(Modifier.padding(24.dp)) {
-                    Text(stringResource(R.string.set_load_failed), fontSize = 17.sp)
-                    TextButton(onClick = { attempt++ }) { Text(stringResource(R.string.retry), fontSize = 17.sp) }
-                }
-                list == null -> Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                else -> {
-                    val have = list.count { it.id in set.ownedIds }
-                    Text(
-                        stringResource(R.string.set_have, have, list.size, list.size - have),
-                        fontSize = 17.sp, fontWeight = FontWeight.Bold, color = profile.tint,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-                    )
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(4),
-                        contentPadding = PaddingValues(12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        items(list, key = { it.id }) { b ->
-                            val mine = b.id in set.ownedIds
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                CardImage(b.image?.let { "$it/low.webp" }, b.name, dimmed = !mine, corner = 5.dp)
-                                Text(
-                                    b.id.substringAfterLast('-'),
-                                    fontSize = 11.sp,
-                                    color = if (mine) Ink else InkSoft,
-                                    fontWeight = if (mine) FontWeight.Bold else FontWeight.Normal,
-                                )
-                            }
+    FullScreenDialog(set.name, onClose) {
+        val list = cards
+        when {
+            failed -> EmptyState("📡", null, stringResource(R.string.set_load_failed), Modifier.weight(1f)) {
+                OutlinedButton(onClick = { attempt++ }) { Text(stringResource(R.string.retry)) }
+            }
+            list == null -> Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            else -> {
+                val have = list.count { it.id in set.ownedIds }
+                Text(
+                    stringResource(R.string.set_have, have, list.size, list.size - have),
+                    style = MaterialTheme.typography.titleMedium, color = profile.tint,
+                    modifier = Modifier.padding(horizontal = Gutter, vertical = Space.xs),
+                )
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(4),
+                    contentPadding = PaddingValues(Space.m),
+                    horizontalArrangement = Arrangement.spacedBy(Space.s),
+                    verticalArrangement = Arrangement.spacedBy(Space.s),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    items(list, key = { it.id }) { b ->
+                        val mine = b.id in set.ownedIds
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            CardImage(b.image?.let { "$it/low.webp" }, b.name, dimmed = !mine, shape = MaterialTheme.shapes.extraSmall)
+                            Text(
+                                b.id.substringAfterLast('-'),
+                                style = if (mine) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodySmall,
+                                color = if (mine) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }
