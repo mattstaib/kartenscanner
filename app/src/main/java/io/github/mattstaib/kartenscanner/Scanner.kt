@@ -95,6 +95,12 @@ class ScanEngine(private val recognizer: Recognizer, private val scope: Coroutin
 
     private var collectedAt = 0L
     private var acceptedKey: String? = null
+
+    /** Normalized name of the accepted card: while it is readable, that card is still in view. */
+    private var acceptedName: String? = null
+
+    /** True once a frame without any card text came after the accepted card was last seen. */
+    private var emptySinceHit = false
     private var pendingKey: String? = null
     private var pendingCount = 0
     private var lastHitAt = 0L
@@ -117,6 +123,7 @@ class ScanEngine(private val recognizer: Recognizer, private val scope: Coroutin
     /** Forget the card in view, so showing it again counts as a new scan. */
     fun reset() {
         acceptedKey = null
+        acceptedName = null
         pendingKey = null
         pendingCount = 0
         forgetCard()
@@ -196,8 +203,22 @@ class ScanEngine(private val recognizer: Recognizer, private val scope: Coroutin
         if (hit == null) {
             pendingKey = null
             pendingCount = 0
-            // The card left the frame: the next card may be the same one again.
-            if (now - lastHitAt > 1200) acceptedKey = null
+            // The number is unreadable for a moment (glare, refocusing) while the accepted card's
+            // name is still in view: it is the same card, not a new one. Without this, a card held
+            // still was counted twice.
+            val name = acceptedName
+            if (acceptedKey != null && name != null && OcrParser.normalize(text).contains(name)) {
+                lastHitAt = now
+                emptySinceHit = false
+            }
+            if (text.length < 15) emptySinceHit = true
+            // The card left the frame: the next card may be the same one again. Wobbling blurs the
+            // number (and often the name) for a while; only an empty frame shows that the card was
+            // really taken away, otherwise it takes much longer before the same card counts again.
+            if (now - lastHitAt > if (emptySinceHit) 1200 else 4000) {
+                acceptedKey = null
+                acceptedName = null
+            }
             // A number read up close earlier, and now the name too: look the card up.
             val number = numberHit
             if (newName && number != null && number.key != acceptedKey && !busy) {
@@ -215,6 +236,7 @@ class ScanEngine(private val recognizer: Recognizer, private val scope: Coroutin
             return
         }
         lastHitAt = now
+        emptySinceHit = false
         troubleSince = 0L
         if (hit.key == acceptedKey) {
             // Still the card we already have: nothing of it may leak into the next card.
@@ -247,6 +269,8 @@ class ScanEngine(private val recognizer: Recognizer, private val scope: Coroutin
                 val now = SystemClock.elapsedRealtime()
                 if (result != null) {
                     acceptedKey = hit.key
+                    // Short names ("Mew") could turn up in any card's text, so they do not count.
+                    acceptedName = OcrParser.normalize(result.card.name).takeIf { it.length >= 4 }
                     forgetCard()
                     failures.remove(hit.key)
                     status = ScanStatus.Idle

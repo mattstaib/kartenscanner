@@ -21,8 +21,8 @@ android {
         applicationId = "ch.cardscan.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
         // The camera-free self-test (intent extra "testImage") loads a picture from any URL,
         // so it stays out of the store build.
         buildConfigField("boolean", "TEST_HOOKS", "true")
