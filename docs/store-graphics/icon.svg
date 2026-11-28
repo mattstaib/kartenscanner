@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="512" height="512">
+  <!-- Same artwork as app/src/main/res/drawable/ic_launcher_foreground.xml, cropped to the adaptive-icon safe zone. -->
+  <rect x="0" y="0" width="108" height="108" fill="#3E63DD"/>
+  <g transform="rotate(-8 54 54)">
+    <path fill="#FFFFFF" d="M39,30h30a5,5 0,0 1,5 5v38a5,5 0,0 1,-5 5h-30a5,5 0,0 1,-5 -5v-38a5,5 0,0 1,5 -5z"/>
+    <path fill="#FFF1C9" d="M40,35h28a1.5,1.5 0,0 1,1.5 1.5v23a1.5,1.5 0,0 1,-1.5 1.5h-28a1.5,1.5 0,0 1,-1.5 -1.5v-23a1.5,1.5 0,0 1,1.5 -1.5z"/>
+    <path fill="#FFB224" d="M54,38l3.1,6.4 7,1 -5.1,4.9 1.2,7 -6.2,-3.3 -6.2,3.3 1.2,-7 -5.1,-4.9 7,-1z"/>
+    <path fill="#C9D3F5" d="M40,65h28v3h-28z"/>
+    <path fill="#C9D3F5" d="M40,70h18v3h-18z"/>
+  </g>
+  <path fill="#FFE08A" d="M77,26l1.8,4.7 4.7,1.8 -4.7,1.8 -1.8,4.7 -1.8,-4.7 -4.7,-1.8 4.7,-1.8z"/>
+</svg>
