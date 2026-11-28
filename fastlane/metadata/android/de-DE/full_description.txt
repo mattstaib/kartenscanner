@@ -1,0 +1,33 @@
+Karte vor die Kamera halten, Bild und Preis prüfen, fertig. Kartenscanner erkennt Pokémon-Sammelkarten, zeigt ihren Marktwert und verwaltet die Sammlung der ganzen Familie.
+
+Entstanden ist die App für zwei Sammlerinnen im Primarschulalter. Deshalb gibt es keine Werbung, keine In-App-Käufe, kein Abo und kein Konto. Alle Funktionen sind von Anfang an frei.
+
+SCANNEN
+• Stapel scannen: Die Kamera bleibt offen und erkennt eine Karte nach der anderen. Unten läuft die Summe des Stapels mit.
+• Erst schauen, dann speichern: Ein Scan zeigt nur Karte und Preis. In die Sammlung kommt eine Karte erst, wenn du es willst. So lässt sich der Preis beliebig oft nachschauen.
+• Glitzer-Schalter: für Reverse-Holo-Karten mit eigenem Preis.
+• Deutsche und englische Karten werden immer erkannt, französische, italienische und spanische, wenn das Handy auf diese Sprache eingestellt ist.
+
+PREISE
+• Cardmarket-Trendpreis in CHF oder EUR oder TCGplayer-Preis in USD, umschaltbar.
+• Fehlt ein Preis, steht das da, statt dass geschätzt wird.
+
+SAMMLUNG
+• Profile für mehrere Sammlerinnen und Sammler, jedes mit eigener Farbe.
+• Bilderraster mit Gesamtwert, Sortierung und Lieblingskarten.
+• Schatzkiste mit den drei wertvollsten Karten.
+• Set-Fortschritt: Welche Karten eines Sets sind schon da, welche fehlen noch?
+
+TAUSCHEN
+• Tausch-Check: Zwei Stapel scannen, und die App sagt, ob der Tausch ungefähr fair ist.
+• Vergleich: Zwei Sammlungen nebeneinander, mit den Doppelten, die die eine der anderen geben könnte.
+
+FÜR FAMILIEN
+• Grosse Schrift, wenige Knöpfe, Rückfrage vor jedem Löschen.
+• Die Sammlung bleibt auf dem Handy. Kamerabilder werden nur auf dem Gerät verarbeitet und nie gesendet.
+• Export und Import der Sammlung als Datei, zum Beispiel für ein neues Handy.
+• Auf Deutsch, Englisch, Französisch, Italienisch und Spanisch.
+
+Kartendaten, Bilder und Preise stammen aus der freien Kartendatenbank TCGdex, Wechselkurse von der Europäischen Zentralbank (über frankfurter.dev). Dafür braucht die App eine Internetverbindung.
+
+Hinweis: Kartenscanner ist ein unabhängiges Projekt und steht in keiner Verbindung zu The Pokémon Company, Nintendo, Creatures, GAME FREAK, Cardmarket oder TCGplayer. Pokémon und die Namen der Pokémon-Figuren sind Marken von Nintendo, Creatures Inc. und GAME FREAK inc.

@@ -1,0 +1,33 @@
+Metti la carta davanti alla fotocamera, controlla immagine e prezzo, fatto. Scanner di carte riconosce le carte collezionabili Pokémon, mostra il loro valore di mercato e gestisce la collezione di tutta la famiglia.
+
+L'app è nata per due giovani collezioniste delle elementari. Per questo non ci sono pubblicità, acquisti in-app, abbonamenti né account. Tutte le funzioni sono gratuite fin dall'inizio.
+
+SCANSIONE
+• Scansiona una pila: la fotocamera resta aperta e riconosce una carta dopo l'altra. In basso compare il totale della pila.
+• Prima guardi, poi salvi: una scansione mostra solo la carta e il prezzo. Una carta entra nella collezione solo quando lo decidi tu, così puoi controllare i prezzi quante volte vuoi.
+• Interruttore «brillante»: per le carte reverse holo con un prezzo proprio.
+• Le carte in inglese e tedesco vengono sempre riconosciute, quelle in italiano quando il telefono è impostato in italiano.
+
+PREZZI
+• Prezzo di tendenza Cardmarket in EUR o CHF, oppure prezzo TCGplayer in USD, a scelta.
+• Se un prezzo manca, l'app lo dice invece di stimarlo.
+
+COLLEZIONE
+• Profili per più collezionisti, ognuno con il proprio colore.
+• Griglia di immagini con valore totale, ordinamento e carte preferite.
+• Scrigno del tesoro con le tre carte più preziose.
+• Avanzamento per espansione: quali carte di un'espansione hai già e quali ti mancano.
+
+SCAMBI
+• Controllo scambio: scansiona due pile e l'app ti dice se lo scambio è più o meno equo.
+• Confronto: due collezioni affiancate, con i doppioni che uno potrebbe dare all'altro.
+
+PER LE FAMIGLIE
+• Testo grande, pochi pulsanti, conferma prima di ogni eliminazione.
+• La collezione resta sul telefono. Le immagini della fotocamera vengono elaborate solo sul dispositivo e non vengono mai inviate.
+• Esportazione e importazione della collezione come file, per esempio per un nuovo telefono.
+• In italiano, tedesco, inglese, francese e spagnolo.
+
+Dati delle carte, immagini e prezzi provengono dal database libero TCGdex, i tassi di cambio dalla Banca centrale europea (tramite frankfurter.dev). Per questo serve una connessione a Internet.
+
+Nota: Scanner di carte è un progetto indipendente e non è affiliato a The Pokémon Company, Nintendo, Creatures, GAME FREAK, Cardmarket o TCGplayer. Pokémon e i nomi dei personaggi Pokémon sono marchi di Nintendo, Creatures Inc. e GAME FREAK inc.

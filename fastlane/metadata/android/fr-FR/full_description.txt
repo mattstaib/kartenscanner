@@ -1,0 +1,33 @@
+Place la carte devant l'appareil photo, vérifie l'image et le prix, c'est tout. Scanner de cartes reconnaît les cartes à collectionner Pokémon, affiche leur valeur sur le marché et gère la collection de toute la famille.
+
+L'application a été créée pour deux jeunes collectionneuses à l'école primaire. C'est pourquoi il n'y a ni publicité, ni achat intégré, ni abonnement, ni compte. Toutes les fonctions sont gratuites dès le départ.
+
+SCANNER
+• Scanner une pile : l'appareil photo reste ouvert et reconnaît une carte après l'autre. Le total de la pile s'affiche en bas.
+• Regarder d'abord, enregistrer ensuite : un scan montre seulement la carte et son prix. Une carte n'entre dans la collection que si tu le veux. Tu peux donc vérifier les prix aussi souvent que tu veux.
+• Bouton « brillante » : pour les cartes reverse holo qui ont leur propre prix.
+• Les cartes en anglais et en allemand sont toujours reconnues, les cartes en français quand le téléphone est réglé en français.
+
+PRIX
+• Prix tendance Cardmarket en EUR ou CHF, ou prix TCGplayer en USD, au choix.
+• S'il manque un prix, l'application le dit au lieu de deviner.
+
+COLLECTION
+• Des profils pour plusieurs collectionneurs, chacun avec sa couleur.
+• Grille d'images avec valeur totale, tri et cartes préférées.
+• Coffre au trésor avec les trois cartes les plus précieuses.
+• Progression par série : quelles cartes d'une série tu as déjà et lesquelles il te manque.
+
+ÉCHANGER
+• Vérification d'échange : scanne deux piles et l'application te dit si l'échange est à peu près équitable.
+• Comparaison : deux collections côte à côte, avec les doubles que l'un pourrait donner à l'autre.
+
+POUR LES FAMILLES
+• Grands caractères, peu de boutons, confirmation avant chaque suppression.
+• La collection reste sur le téléphone. Les images de l'appareil photo sont traitées uniquement sur l'appareil et ne sont jamais envoyées.
+• Export et import de la collection sous forme de fichier, par exemple pour un nouveau téléphone.
+• En français, allemand, anglais, italien et espagnol.
+
+Les données des cartes, les images et les prix proviennent de la base de données libre TCGdex, les taux de change de la Banque centrale européenne (via frankfurter.dev). Une connexion Internet est nécessaire.
+
+Remarque : Scanner de cartes est un projet indépendant, sans lien avec The Pokémon Company, Nintendo, Creatures, GAME FREAK, Cardmarket ou TCGplayer. Pokémon et les noms des personnages Pokémon sont des marques de Nintendo, Creatures Inc. et GAME FREAK inc.

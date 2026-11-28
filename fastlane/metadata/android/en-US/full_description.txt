@@ -1,0 +1,33 @@
+Hold a card up to the camera, check the picture and price, done. Card Scanner recognises Pokémon trading cards, shows their market value and keeps track of the whole family's collection.
+
+The app was made for two young collectors in primary school. That is why there are no ads, no in-app purchases, no subscription and no account. Every feature is free from the start.
+
+SCANNING
+• Scan a stack: the camera stays open and recognises one card after another. The total of the stack is shown at the bottom.
+• Look first, save later: a scan only shows the card and its price. A card goes into the collection only when you want it to, so you can check prices as often as you like.
+• Holo switch: for reverse holo cards with their own price.
+• English and German cards are always recognised; French, Italian and Spanish cards when the phone is set to that language.
+
+PRICES
+• TCGplayer price in USD, or Cardmarket trend price in EUR or CHF – your choice.
+• If a price is missing, the app says so instead of guessing.
+
+COLLECTION
+• Profiles for several collectors, each with its own colour.
+• Picture grid with total value, sorting and favourite cards.
+• Treasure chest with the three most valuable cards.
+• Set progress: which cards of a set you have and which are still missing.
+
+TRADING
+• Trade check: scan two stacks and the app tells you whether the trade is roughly fair.
+• Compare: two collections side by side, including the duplicates one collector could give the other.
+
+MADE FOR FAMILIES
+• Large text, few buttons, a confirmation before anything is deleted.
+• The collection stays on the phone. Camera images are processed only on the device and never sent.
+• Export and import the collection as a file, for example when moving to a new phone.
+• Available in English, German, French, Italian and Spanish.
+
+Card data, images and prices come from the free card database TCGdex, exchange rates from the European Central Bank (via frankfurter.dev). This needs an internet connection.
+
+Note: Card Scanner is an independent project and is not affiliated with The Pokémon Company, Nintendo, Creatures, GAME FREAK, Cardmarket or TCGplayer. Pokémon and Pokémon character names are trademarks of Nintendo, Creatures Inc. and GAME FREAK inc.

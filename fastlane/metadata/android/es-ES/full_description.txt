@@ -1,0 +1,33 @@
+Pon la carta delante de la cámara, comprueba la imagen y el precio, y listo. Escáner de cartas reconoce cartas coleccionables Pokémon, muestra su valor de mercado y gestiona la colección de toda la familia.
+
+La app nació para dos jóvenes coleccionistas de primaria. Por eso no tiene anuncios, ni compras dentro de la app, ni suscripción, ni cuenta. Todas las funciones son gratuitas desde el principio.
+
+ESCANEAR
+• Escanear un montón: la cámara sigue abierta y reconoce una carta tras otra. Abajo se muestra el total del montón.
+• Primero mirar, luego guardar: un escaneo solo muestra la carta y su precio. Una carta entra en la colección solo cuando tú quieras, así puedes consultar precios tantas veces como quieras.
+• Interruptor «brillante»: para cartas reverse holo con precio propio.
+• Las cartas en inglés y alemán se reconocen siempre, las cartas en español cuando el móvil está en español.
+
+PRECIOS
+• Precio de tendencia de Cardmarket en EUR o CHF, o precio de TCGplayer en USD, a elegir.
+• Si falta un precio, la app lo indica en lugar de adivinarlo.
+
+COLECCIÓN
+• Perfiles para varios coleccionistas, cada uno con su color.
+• Cuadrícula de imágenes con valor total, orden y cartas favoritas.
+• Cofre del tesoro con las tres cartas más valiosas.
+• Progreso por expansión: qué cartas de una expansión ya tienes y cuáles te faltan.
+
+INTERCAMBIAR
+• Comprobación de intercambio: escanea dos montones y la app te dice si el intercambio es más o menos justo.
+• Comparación: dos colecciones una al lado de la otra, con las repetidas que uno podría dar al otro.
+
+PARA FAMILIAS
+• Letra grande, pocos botones, confirmación antes de borrar nada.
+• La colección se queda en el móvil. Las imágenes de la cámara se procesan solo en el dispositivo y nunca se envían.
+• Exportar e importar la colección como archivo, por ejemplo para un móvil nuevo.
+• En español, alemán, inglés, francés e italiano.
+
+Los datos de las cartas, las imágenes y los precios proceden de la base de datos libre TCGdex, y los tipos de cambio del Banco Central Europeo (a través de frankfurter.dev). Para ello se necesita conexión a Internet.
+
+Aviso: Escáner de cartas es un proyecto independiente y no está afiliado a The Pokémon Company, Nintendo, Creatures, GAME FREAK, Cardmarket ni TCGplayer. Pokémon y los nombres de los personajes Pokémon son marcas de Nintendo, Creatures Inc. y GAME FREAK inc.
