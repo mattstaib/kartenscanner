@@ -50,7 +50,11 @@ keine Daten. Ausser den oben beschriebenen Abfragen und den Diagnosedaten von ML
 
 ## Kinder
 
-Die App fragt von niemandem persönliche Angaben ab, also auch nicht von Kindern.
+Die App ist auch für Kinder ab 6 Jahren gedacht. Sie fragt von niemandem persönliche Angaben ab, zeigt keine
+Werbung und enthält keine Kaufangebote. Das Kamerabild wird nur auf dem Gerät verarbeitet und weder gespeichert noch
+gesendet. Die oben beschriebenen technischen Daten (IP-Adresse bei Abfragen, Diagnosedaten von ML Kit) fallen auch
+bei Kindern an. Sie dienen nur dem Betrieb der App, nicht der Identifikation einer Person und nicht der Werbung.
+Eltern können sich bei Fragen jederzeit an mich wenden.
 
 ## Deine Rechte und Kontakt
 
@@ -116,7 +120,11 @@ data. Apart from the requests and the ML Kit diagnostic data described above, no
 
 ## Children
 
-The app does not ask anyone for personal information, including children.
+The app is also meant for children aged 6 and over. It does not ask anyone for personal information, shows no
+ads and offers no purchases. Camera images are processed only on the device and are neither stored nor sent. The
+technical data described above (IP address for requests, ML Kit diagnostic data) also arises when children use the
+app. It is used only to run the app, not to identify a person and not for advertising. Parents can contact me with
+any questions at any time.
 
 ## Your rights and contact
 
