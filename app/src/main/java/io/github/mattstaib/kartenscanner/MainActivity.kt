@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Scanning a pile of cards takes a while: the screen must not switch off meanwhile.
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val testImage = intent.getStringExtra("testImage")
+        val testImage = if (BuildConfig.TEST_HOOKS) intent.getStringExtra("testImage") else null
         val testWidth = intent.getIntExtra("testWidth", 0)
         setContent {
             KartenTheme {

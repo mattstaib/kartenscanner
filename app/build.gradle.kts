@@ -23,6 +23,9 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        // The camera-free self-test (intent extra "testImage") loads a picture from any URL,
+        // so it stays out of the store build.
+        buildConfigField("boolean", "TEST_HOOKS", "true")
     }
 
     signingConfigs {
@@ -45,6 +48,7 @@ android {
             // serialization simple. Without the upload key the bundle stays unsigned.
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("upload")
+            buildConfigField("boolean", "TEST_HOOKS", "false")
         }
         create("home") {
             // Sideloaded onto our own phones (./gradlew assembleHome): same code as the store
@@ -52,6 +56,7 @@ android {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
+            buildConfigField("boolean", "TEST_HOOKS", "true")
         }
     }
 
@@ -64,6 +69,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
