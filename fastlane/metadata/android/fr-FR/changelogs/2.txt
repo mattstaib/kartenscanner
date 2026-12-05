@@ -1,0 +1,1 @@
+Corrigé : une carte tenue immobile était parfois comptée deux fois.
